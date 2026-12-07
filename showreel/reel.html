@@ -1,0 +1,2016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlogList · The Reading Seam · 40-second showreel</title>
+<!--
+  BlogList showreel: "The Reading Seam". 40.00 s at 120 BPM (20 bars, 80 beats), 1920 x 1080.
+
+  The BlogList twin-pane mark (Blog in bone, List in ember, split by a 1 px reading seam) unzips into
+  an ember hairline that writes kinetic engineering headlines, folds into ruled essay slips and 3D
+  orbiting folios, plots live endorsement telemetry, and snaps back into the mark at 40.00 s.
+
+    Bar  1      0-2 s   hook: the mark unzips, the seam pivots into the reading rule, BLOG / LIST
+    Bars 2-5    2-10 s  kinetic type: GOOD WRITING OUTLIVES THE STACK / 01 LOG ONCE 02 ENDORSE 03 ANNOTATE
+    Bars 6-9   10-18 s  shape morph: rule -> index hairlines -> category tabs -> essay strips -> folios
+    Bars 10-13 18-26 s  2D -> 3D: folios tilt into perspective(1900px), 12 orbit, one opens -158deg
+    Bars 14-17 26-34 s  data: the page's ruled lines become the ledger; TracePlot 000 -> 198
+    Bar  18    34-36 s  build: rows tighten into a 6 x 2 matrix as the 12 covers pull inward
+    Bar  19    36-38 s  climax: covers lock, ripple open left to right, snap shut onto the seam
+    Bar  20    38-40 s  end title: the seam parts into BlogList, then clips back into the mark
+
+  Rules this file keeps: no CSS animations or transitions, no timers, no state carried between
+  frames. window.seek(t) writes every style, clip, transform and readout as a pure function of t,
+  so frames can be rendered in any order (render.mjs uses several pages in parallel).
+  window.renderAudio() renders the score in an OfflineAudioContext and returns a base64 WAV.
+
+  Fonts and covers are the app's own, served locally by render.mjs:
+    /fonts/unbounded/*  /fonts/manrope/*  <- client/node_modules/@fontsource/{unbounded,manrope}/files
+    /blog-covers/*                         <- client/public/blog-covers
+
+  Manual viewing (never active at capture time): node render.mjs --preview, then open
+    reel.html?scrub   slider, arrow keys step a frame, shift+arrows a beat
+    reel.html?play    real time, loops; click once for sound
+    reel.html?t=23.4  a single frame
+-->
+<style>
+  @font-face { font-family: 'Unbounded'; src: url('/fonts/unbounded/unbounded-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Manrope'; src: url('/fonts/manrope/manrope-latin-300-normal.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Manrope'; src: url('/fonts/manrope/manrope-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+  html, body { background: #070908; overflow: hidden; }
+  body { width: 1920px; height: 1080px; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #070908; color: #e9ede6;
+    -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; transform-origin: 0 0; }
+  .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .L { position: absolute; left: 0; top: 0; }
+  .m { position: absolute; left: 0; top: 0; overflow: hidden; }
+  .tx { white-space: pre; line-height: 1; }
+  .box1 { border: 1px solid rgba(233, 237, 230, .16); }
+
+  /* Folio: a CSS 3D monograph after the app's orbit folio. Tokens only: no gradients, sheen or shadows. */
+  .folio { position: absolute; left: 0; top: 0; width: 250px; height: 332px; transform-style: preserve-3d; transform-origin: 0 0; }
+  .face { position: absolute; left: 0; top: 0; }
+  .front { width: 250px; height: 332px; transform-style: preserve-3d; transform-origin: 0 50%; }
+  .cv, .inside { position: absolute; left: 0; top: 0; width: 250px; height: 332px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .inside { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 25px; color: #070908;
+    font: 500 10px/1.2 'Manrope', sans-serif; letter-spacing: .2em; }
+  .inside__frame { position: absolute; left: 15px; top: 15px; right: 15px; bottom: 15px; border: 1px solid rgba(7, 9, 8, .22); }
+  .inside__mark, .inside__no { position: relative; color: rgba(7, 9, 8, .66); }
+  .inside__no { font: 600 17.5px/1 'Unbounded', sans-serif; letter-spacing: -.02em; }
+  .cover { position: absolute; left: 0; top: 0; width: 250px; height: 332px; display: flex; flex-direction: column; gap: 10.5px;
+    padding: 18.75px 20px 21.25px 25px; color: #e9ede6; outline: 1px solid rgba(233, 237, 230, .16); outline-offset: -1px; }
+  .cover--light { color: #070908; outline-color: rgba(7, 9, 8, .22); }
+  .cover__head { display: flex; justify-content: space-between; gap: 6px; font: 500 10.75px/1 'Manrope', sans-serif; letter-spacing: .18em; color: rgba(233, 237, 230, .78); }
+  .cover--light .cover__head, .cover--light .cover__by { color: rgba(7, 9, 8, .72); }
+  .cover__issue { font-family: 'Unbounded', sans-serif; font-weight: 600; letter-spacing: .02em; }
+  .cover__plate { position: relative; flex: none; width: 100%; overflow: hidden; background: rgba(7, 9, 8, .35); outline: 1px solid rgba(233, 237, 230, .16); outline-offset: -1px; }
+  .cover--light .cover__plate { background: rgba(7, 9, 8, .08); outline-color: rgba(7, 9, 8, .22); }
+  .cover__plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover__title { margin-top: auto; font: 600 23.5px/1.06 'Unbounded', sans-serif; letter-spacing: -.045em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .cover__by { font: 500 10.5px/1.2 'Manrope', sans-serif; letter-spacing: .16em; color: rgba(233, 237, 230, .74); }
+  .page { position: absolute; left: 0; top: 2px; width: 247px; height: 328px; background: #e9ede6; color: #070908; overflow: hidden; }
+  .pg__rule { position: absolute; left: 18px; width: 214px; height: 1px; background: rgba(7, 9, 8, .1); }
+  .pg__in { position: absolute; left: 28px; top: 22px; right: 20px; bottom: 18px; display: flex; flex-direction: column; gap: 9px; }
+  .pg__cat { font: 500 9px/1 'Manrope', sans-serif; letter-spacing: .2em; color: rgba(7, 9, 8, .6); }
+  .pg__title { font: 600 23px/1.06 'Unbounded', sans-serif; letter-spacing: -.045em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .pg__by { padding-top: 8px; border-top: 1px solid rgba(7, 9, 8, .2); font: 500 9.5px/1.2 'Manrope', sans-serif; letter-spacing: .14em; }
+  .pg__meta { font: 500 8.5px/1.2 'Manrope', sans-serif; letter-spacing: .14em; color: rgba(7, 9, 8, .6); }
+  .pg__note { padding-left: 8px; border-left: 1px solid rgba(7, 9, 8, .3); font: 300 11px/1.45 'Manrope', sans-serif; color: rgba(7, 9, 8, .86); }
+  .pg__foot { margin-top: auto; display: flex; align-items: flex-end; gap: 8px; }
+  .pg__fig { font: 600 40px/.8 'Unbounded', sans-serif; letter-spacing: -.05em; color: #e44b3c; }
+  .pg__figl { font: 500 8px/1.35 'Manrope', sans-serif; letter-spacing: .16em; color: rgba(7, 9, 8, .6); }
+  .back { width: 250px; height: 332px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .spine { height: 332px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .spine span { writing-mode: vertical-rl; font: 500 8.5px/1 'Manrope', sans-serif; letter-spacing: .18em; white-space: nowrap; color: rgba(233, 237, 230, .55); }
+  .fore, .top, .bottom { background: #dfe4dd; }
+  .veil { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #070908; pointer-events: none; }
+  .ell { overflow: hidden; text-overflow: ellipsis; }
+
+  /* Manual controls (only with ?scrub / ?play / ?t=; never at capture time). */
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; gap: 14px; align-items: center; padding: 10px 16px;
+    background: #0d1110; border-top: 1px solid rgba(233, 237, 230, .16); color: #a9b5b2; font: 500 13px 'Manrope', sans-serif; letter-spacing: .1em; }
+  #hud input { flex: 1; accent-color: #e44b3c; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<svg id="fx" width="0" height="0" aria-hidden="true" style="position:absolute;left:0;top:0"><defs id="fx-defs"></defs></svg>
+<script>
+(() => {
+'use strict';
+
+/* ================================================================== constants */
+const W = 1920, H = 1080, DUR = 40;
+const INK = '#070908', G2 = '#0d1110', G3 = '#101412';
+const BONE = '#e9ede6', BONE2 = '#dfe4dd', MIST = '#a9b5b2', EMBER = '#e44b3c';
+const RULE = 'rgba(233, 237, 230, 0.16)', FAINT = 'rgba(233, 237, 230, 0.08)';
+const UNLIT = 'rgba(233, 237, 230, 0.26)';
+const INKRULE = 'rgba(7, 9, 8, 0.16)';
+const D = "'Unbounded', sans-serif", F = "'Manrope', sans-serif";
+
+/* ======================================================================= math */
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, k) => a + (b - a) * k;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const K10 = 1 - Math.pow(2, -10);
+/** Exponential easing, normalised so that 0 -> 0 and 1 -> 1 exactly. */
+const expOut = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * u)) / K10);
+const expIn = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : (Math.pow(2, 10 * u) - 1) / 1023);
+const expInOut = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? expIn(2 * u) / 2 : 0.5 + expOut(2 * u - 1) / 2);
+/**
+ * Analytic spring step response x(u) for a unit step, natural frequency w (per unit of u) and
+ * damping ratio z: critically damped at z = 1, slightly underdamped below (z = 0.9 overshoots by
+ * 0.15 %, no visible wobble). A linear correction makes x(1) = 1 exactly.
+ */
+function spring(u, w = 10, z = 0.9) {
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  const step = (x) => {
+    if (z >= 1) return 1 - (1 + w * x) * Math.exp(-w * x);
+    const wd = w * Math.sqrt(1 - z * z);
+    return 1 - Math.exp(-z * w * x) * (Math.cos(wd * x) + ((z * w) / wd) * Math.sin(wd * x));
+  };
+  return step(u) + (1 - step(1)) * u;
+}
+const r3 = (v) => Math.round(v * 1000) / 1000;
+const pxs = (v) => r3(v) + 'px';
+const pad2 = (n) => String(n).padStart(2, '0');
+const pad3 = (n) => String(n).padStart(3, '0');
+const SUB_H = 1 / 240; // finite-difference step for velocities (matches the render's subframe spacing)
+
+/* ======================================================================== dom */
+const stage = document.getElementById('stage');
+const fxDefs = document.getElementById('fx-defs');
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(tag, cls, parent, css, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (css) Object.assign(e.style, css);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const div = (parent, cls, css, text) => el('div', cls, parent, css, text);
+function svg(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function vis(e, on) {
+  const v = on ? '' : 'none';
+  if (e.style.display !== v) e.style.display = v;
+}
+function css(e, prop, value) {
+  if (e.style[prop] !== value) e.style[prop] = value;
+}
+function place(e, x, y, extra = '') {
+  e.style.transform = `translate(${r3(x)}px, ${r3(y)}px)${extra}`;
+}
+function rect(e, x, y, w, h, extra = '') {
+  place(e, x, y, extra);
+  e.style.width = pxs(Math.max(0, w));
+  e.style.height = pxs(Math.max(0, h));
+}
+const rect2 = (e, x0, y0, x1, y1) => rect(e, x0, y0, x1 - x0, y1 - y0);
+function inset(e, t, r, b, l) {
+  e.style.clipPath = `inset(${r3(t)}px ${r3(r)}px ${r3(b)}px ${r3(l)}px)`;
+}
+function noClip(e) {
+  if (e.style.clipPath) e.style.clipPath = '';
+}
+/** A horizontal hairline from x0 to x1 whose top edge sits at y. */
+function hline(e, x0, x1, y, color, th = 1) {
+  if (x1 - x0 < 0.05) return vis(e, false);
+  vis(e, true);
+  rect(e, x0, y, x1 - x0, th);
+  css(e, 'background', color);
+}
+function vline(e, x, y0, y1, color, th = 1) {
+  if (y1 - y0 < 0.05) return vis(e, false);
+  vis(e, true);
+  rect(e, x, y0, th, y1 - y0);
+  css(e, 'background', color);
+}
+/** A line of length len and thickness th centred on (cx, cy), rotated by ang degrees. */
+function line(e, cx, cy, len, ang, th, color) {
+  vis(e, true);
+  e.style.width = pxs(len);
+  e.style.height = pxs(th);
+  e.style.transform = `translate(${r3(cx - len / 2)}px, ${r3(cy - th / 2)}px) rotate(${r3(ang)}deg)`;
+  css(e, 'background', color);
+}
+
+/* -------------------------------------------------------- directional blur */
+// One SVG filter per moving element. stdDeviation is set per frame from the element's analytic
+// velocity along each axis (zero blur when still), on top of the render's 3-subframe tmix.
+const BLUR_K = 1 / 900; // px of standard deviation per px/s of travel
+let blurCount = 0;
+function blurFilter() {
+  const id = 'mb' + blurCount++;
+  const f = svg('filter', { id, x: '-60%', y: '-60%', width: '220%', height: '220%', 'color-interpolation-filters': 'sRGB' }, fxDefs);
+  const g = svg('feGaussianBlur', { stdDeviation: '0 0' }, f);
+  return { id, g, on: false };
+}
+function setBlur(e, B, vx, vy, scale = 1) {
+  const sx = Math.min(18, (Math.abs(vx) * BLUR_K) / scale);
+  const sy = Math.min(18, (Math.abs(vy) * BLUR_K) / scale);
+  if (sx < 0.45 && sy < 0.45) {
+    if (e.style.filter) e.style.filter = '';
+    return;
+  }
+  B.g.setAttribute('stdDeviation', `${r3(sx < 0.45 ? 0 : sx)} ${r3(sy < 0.45 ? 0 : sy)}`);
+  e.style.filter = `url(#${B.id})`;
+}
+function clearBlur(e) {
+  if (e.style.filter) e.style.filter = '';
+}
+const vel = (fn, t) => (fn(t + SUB_H) - fn(t - SUB_H)) / (2 * SUB_H);
+const smooth = (u) => u * u * (3 - 2 * u);
+/** Planar camera push: scale S about the frame centre (a full-frame layer's default transform-origin). */
+function push(e, S) {
+  e.style.transform = S === 1 ? '' : `scale(${r3(S)})`;
+}
+/** Screen coordinate -> coordinate inside a layer pushed by S about the frame centre. */
+const unpush = (v, c, S) => c + (v - c) / S;
+// Slow pushes keep long reads alive (no static hold): phrase B, the ledger, the end title.
+const pbPush = (t) => 1 + 0.05 * smooth(span(t, 6.45, 10.0));
+const dataPush = (t) => (t < 34.0 ? 1 + 0.04 * smooth(span(t, 26.5, 34.0)) : lerp(1.04, 1, expInOut(span(t, 34.0, 34.45))));
+const endPush = (t) => 1 + 0.035 * smooth(span(t, 38.0, 39.05));
+
+/* ----------------------------------------------------------------------- text */
+const mc = document.createElement('canvas').getContext('2d');
+const baseCache = new Map();
+/** Baseline offset from the top of a line-height: 1 box, read from the DOM itself. */
+function baseOf(fam, weight, size) {
+  const key = `${fam}|${weight}|${size}`;
+  if (baseCache.has(key)) return baseCache.get(key);
+  const probe = div(stage, null, { position: 'absolute', left: '-4000px', top: '0px', fontFamily: fam, fontWeight: String(weight), fontSize: size + 'px', lineHeight: '1', whiteSpace: 'nowrap' }, 'H');
+  const mark = el('span', null, probe, { display: 'inline-block', width: '1px', height: '0px', verticalAlign: 'baseline' });
+  const b = mark.offsetTop;
+  probe.remove();
+  baseCache.set(key, b);
+  return b;
+}
+const TEXTS = [];
+/** A one-line text element. Metrics (advance, ink extents, cap height, baseline) are filled in by measureTexts(). */
+function txt(parent, str, o) {
+  const e = div(parent, 'L tx', {
+    fontFamily: o.fam, fontWeight: String(o.weight), fontSize: o.size + 'px',
+    letterSpacing: (o.track || 0) + 'em', color: o.color || BONE,
+  }, str);
+  if (o.tab) e.style.fontVariantNumeric = 'tabular-nums';
+  const T = { el: e, str, o };
+  TEXTS.push(T);
+  return T;
+}
+function measureTexts() {
+  for (const T of TEXTS) {
+    const o = T.o;
+    mc.font = `${o.weight} ${o.size}px ${o.fam}`;
+    mc.letterSpacing = `${(o.track || 0) * o.size}px`;
+    const m = mc.measureText(T.str);
+    T.adv = m.width;
+    T.inkL = -m.actualBoundingBoxLeft;
+    T.inkR = m.actualBoundingBoxRight;
+    T.capH = mc.measureText('H').actualBoundingBoxAscent;
+    T.base = baseOf(o.fam, o.weight, o.size);
+  }
+}
+/** Places a text element so that its origin is at x and its baseline at y. */
+const atBase = (T, x, y, extra = '') => place(T.el, x, y - T.base, extra);
+
+/* ======================================================================= data */
+// The 12 featured essays of client/src/orbit/folios.js, merged with utils/seed-data.json (author,
+// likes, loggedBy, the first reader comment longer than 24 characters). Cover, spine and endpaper
+// colours are mapped onto the Geometric Dark tokens.
+const FOLIOS = [
+  { title: 'Choose Boring Technology', short: 'Choose Boring Technology', category: 'Systems', domain: 'mcfunley.com', year: 2015, readMinutes: 8, image: '/blog-covers/choose-boring-technology.jpg', ratio: 16 / 9, light: false, endpaper: EMBER, author: 'Dan McKinley', likes: 31, loggedBy: 'aokafor', comment: 'Innovation tokens is the most useful mental model I have borrowed.' },
+  { title: "Parse, don't validate", short: "Parse, don't validate", category: 'Languages', domain: 'lexi-lambda.github.io', year: 2019, readMinutes: 19, image: '/blog-covers/parse-dont-validate.svg', ratio: 4 / 3, light: false, endpaper: BONE2, author: 'Alexis King', likes: 18, loggedBy: 'treyes', comment: 'Changed how I write TypeScript, not just Haskell.' },
+  { title: 'The Wrong Abstraction', short: 'The Wrong Abstraction', category: 'Design', domain: 'sandimetz.com', year: 2016, readMinutes: 5, image: '/blog-covers/the-wrong-abstraction.svg', ratio: 4 / 3, light: false, endpaper: EMBER, author: 'Sandi Metz', likes: 22, loggedBy: 'pnatarajan', comment: 'Duplication is far cheaper than the wrong abstraction.' },
+  { title: 'A Complete Guide to useEffect', short: 'A Complete Guide to useEffect', category: 'Craft', domain: 'overreacted.io', year: 2019, readMinutes: 51, image: '/blog-covers/a-complete-guide-to-useeffect.png', ratio: 318 / 252, light: false, endpaper: BONE2, author: 'Dan Abramov', likes: 13, loggedBy: 'treyes', comment: 'Stop thinking in lifecycles.' },
+  { title: 'How Complex Systems Fail', short: 'How Complex Systems Fail', category: 'Systems', domain: 'how.complexsystems.fail', year: 1998, readMinutes: 9, image: '/blog-covers/how-complex-systems-fail.svg', ratio: 4 / 3, light: true, cover: BONE2, endpaper: EMBER, author: 'Richard I. Cook', likes: 27, loggedBy: 'aokafor', comment: 'Eighteen short points. Read it before your next postmortem.' },
+  { title: 'What Color is Your Function?', short: 'What Color is Your Function?', category: 'Languages', domain: 'journal.stuffwithstuff.com', year: 2015, readMinutes: 15, image: '/blog-covers/what-color-is-your-function.svg', ratio: 4 / 3, light: false, endpaper: EMBER, author: 'Bob Nystrom', likes: 16, loggedBy: 'treyes', comment: 'Best explanation of the async/await trade-off I know.' },
+  { title: "Mocks Aren't Stubs", short: "Mocks Aren't Stubs", category: 'Design', domain: 'martinfowler.com', year: 2007, readMinutes: 27, image: '/blog-covers/mocks-arent-stubs.svg', ratio: 4 / 3, light: false, endpaper: BONE2, author: 'Martin Fowler', likes: 14, loggedBy: 'jkettunen', comment: 'The classicist vs mockist split, explained properly.' },
+  { title: 'Practical Typography', short: 'Practical Typography', category: 'Craft', domain: 'practicaltypography.com', year: 2010, readMinutes: 3, image: '/blog-covers/practical-typography.jpg', ratio: 800 / 417, light: false, endpaper: BONE2, author: 'Matthew Butterick', likes: 10, loggedBy: 'aokafor', comment: 'Craft reading for anyone who ships text on a screen.' },
+  { title: 'Notes on Distributed Systems for Young Bloods', short: 'Distributed Systems for Young Bloods', category: 'Systems', domain: 'somethingsimilar.com', year: 2013, readMinutes: 17, image: '/blog-covers/notes-on-distributed-systems.svg', ratio: 4 / 3, light: false, endpaper: EMBER, author: 'Jeff Hodges', likes: 11, loggedBy: 'aokafor', comment: null },
+  { title: 'Canonical string reduction', short: 'Canonical string reduction', category: 'Languages', domain: 'cs.utexas.edu/~EWD', year: 1981, readMinutes: 10, image: '/blog-covers/canonical-string-reduction.jpg', ratio: 3 / 2, light: true, cover: BONE, endpaper: EMBER, author: 'Edsger W. Dijkstra', likes: 12, loggedBy: 'ihalvorsen', comment: 'Dense, but rewarding once the notation clicks.' },
+  { title: 'First class tests', short: 'First Class Tests', category: 'Design', domain: 'blog.cleancoder.com', year: 2017, readMinutes: 5, image: '/blog-covers/first-class-tests.svg', ratio: 4 / 3, light: true, cover: MIST, endpaper: EMBER, author: 'Robert C. Martin', likes: 10, loggedBy: 'jkettunen', comment: 'good read' },
+  { title: 'Learnable Programming', short: 'Learnable Programming', category: 'Craft', domain: 'worrydream.com', year: 2012, readMinutes: 43, image: '/blog-covers/learnable-programming.png', ratio: 201 / 182, light: false, endpaper: BONE2, author: 'Bret Victor', likes: 14, loggedBy: 'treyes', comment: 'Show the data. Every programming environment should start there.' },
+];
+FOLIOS.forEach((f, i) => {
+  f.index = i;
+  f.issue = pad2(i + 1);
+  f.coverColor = f.cover || G3;
+  f.spineColor = G2;
+});
+/** Folio indices ranked by endorsements, highest first; ties keep logging order (seed-data.json). */
+const RANK = [0, 4, 2, 1, 5, 6, 11, 3, 9, 8, 10, 7];
+const CUM = [];
+RANK.reduce((sum, i) => (CUM.push(sum + FOLIOS[i].likes), sum + FOLIOS[i].likes), 0);
+const TOTAL = CUM[CUM.length - 1]; // 198
+const CATS = ['SYSTEMS', 'LANGUAGES', 'DESIGN', 'CRAFT'];
+const LEADS = [0, 1, 2, 7]; // one essay strip / flat folio per category tab
+const SIBLINGS = [[4, 8], [5, 9], [6, 10], [3, 11]];
+const TILTS = [-16, 12, -8, 15, -13, 9, -18, 11, -6, 17, -12, 7];
+const RANK_OF = FOLIOS.map((f) => RANK.indexOf(f.index));
+
+/* ================================================================= structure */
+const space = div(stage, 'layer', { perspective: '1900px', perspectiveOrigin: '960px 497px', zIndex: '1' });
+const dataL = div(stage, 'layer', { zIndex: '3' });
+const morphL = div(stage, 'layer', { zIndex: '4' });
+const typeL = div(stage, 'layer', { zIndex: '5' });
+const hookL = div(stage, 'layer', { zIndex: '6', perspective: '1900px', perspectiveOrigin: '960px 540px' });
+const endL = div(stage, 'layer', { zIndex: '7' });
+const topL = div(stage, 'layer', { zIndex: '8' });
+
+/* ---------------------------------------------------------------- the mark */
+const mk = {
+  b: div(topL, 'L', { background: BONE }),
+  e: div(topL, 'L', { background: EMBER }),
+  seam: div(topL, 'L', { background: EMBER, transformOrigin: '50% 50%' }),
+  bBlur: blurFilter(),
+  eBlur: blurFilter(),
+};
+
+/* --------------------------------------------------------------------- hook */
+const hk = {};
+hk.bMask = div(hookL, 'm', { transformOrigin: '50% 100%' });
+hk.blog = txt(hk.bMask, 'BLOG', { fam: D, weight: 600, size: 250, track: -0.05, color: BONE });
+hk.lMask = div(hookL, 'm', { transformOrigin: '50% 0%' });
+hk.list = txt(hk.lMask, 'LIST', { fam: D, weight: 600, size: 250, track: -0.05, color: EMBER });
+
+/* --------------------------------------------------------------------- type */
+const A_WORDS = ['GOOD', 'WRITING', 'OUTLIVES', 'THE', 'STACK'];
+const pa = { root: div(typeL, 'L', { transformOrigin: '0 0' }), blur: blurFilter() };
+pa.words = A_WORDS.map((w) => {
+  const mask = div(pa.root, 'm');
+  return { mask, t: txt(mask, w, { fam: D, weight: 600, size: 200, track: -0.05, color: BONE }) };
+});
+pa.bar = div(pa.root, 'L', { background: EMBER });
+pa.inkWrap = div(pa.root, 'L');
+pa.ink = A_WORDS.map((w) => txt(pa.inkWrap, w, { fam: D, weight: 600, size: 200, track: -0.05, color: INK }));
+
+const B_LINES = ['LOG ONCE', 'ENDORSE', 'ANNOTATE'];
+const pb = { root: div(typeL, 'layer'), blur: blurFilter() };
+pb.lines = B_LINES.map((w, j) => {
+  const rule = div(pb.root, 'L', { background: RULE });
+  const numMask = div(pb.root, 'm');
+  const num = txt(numMask, pad2(j + 1), { fam: D, weight: 600, size: 52, track: -0.02, color: EMBER });
+  const mask = div(pb.root, 'm');
+  const mist = txt(mask, w, { fam: D, weight: 600, size: 196, track: -0.05, color: MIST });
+  return { rule, numMask, num, mask, mist };
+});
+pb.boneWrap = div(pb.root, 'layer');
+pb.bone = B_LINES.map((w) => txt(pb.boneWrap, w, { fam: D, weight: 600, size: 196, track: -0.05, color: BONE }));
+pb.bar = div(pb.root, 'L', { background: EMBER });
+pb.inkWrap = div(pb.root, 'layer');
+pb.ink = txt(pb.inkWrap, 'ENDORSE', { fam: D, weight: 600, size: 196, track: -0.05, color: INK });
+pb.hollow = div(pb.root, 'L', { background: INK });
+
+/* -------------------------------------------------------------------- morph */
+const mo = {};
+mo.lines = [];
+for (const i of [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 5]) mo.lines[i] = div(morphL, 'L'); // ember line (5) painted last
+mo.nums = Array.from({ length: 11 }, (_, i) => {
+  const mask = div(morphL, 'm');
+  return { mask, t: txt(mask, pad2(i + 1), { fam: F, weight: 300, size: 17, track: 0.12, color: MIST }) };
+});
+mo.vedges = Array.from({ length: 8 }, () => div(morphL, 'L', { background: RULE }));
+mo.fill = div(morphL, 'L', { background: EMBER });
+mo.fillBlur = blurFilter();
+mo.strips = CATS.map((cat, k) => {
+  const f = FOLIOS[LEADS[k]];
+  const wrap = div(morphL, 'layer');
+  const labelMask = div(wrap, 'm');
+  const label = txt(labelMask, cat, { fam: F, weight: 500, size: 21, track: 0.2, color: BONE });
+  const countMask = div(wrap, 'm');
+  const count = txt(countMask, '03', { fam: D, weight: 600, size: 21, track: 0, color: EMBER });
+  const title = txt(wrap, f.short, { fam: D, weight: 600, size: 56, track: -0.045, color: BONE });
+  const authorMask = div(wrap, 'm');
+  const author = txt(authorMask, f.author, { fam: F, weight: 300, size: 22, track: 0.02, color: MIST });
+  const figMask = div(wrap, 'm');
+  const fig = txt(figMask, String(f.likes), { fam: D, weight: 600, size: 54, track: -0.05, color: EMBER });
+  return { wrap, labelMask, label, countMask, count, title, authorMask, author, figMask, fig };
+});
+mo.marker = div(morphL, 'L', { background: EMBER });
+mo.inkWrap = div(morphL, 'layer');
+mo.inkLabels = CATS.map((cat) => txt(mo.inkWrap, cat, { fam: F, weight: 500, size: 21, track: 0.2, color: INK }));
+mo.inkCounts = CATS.map(() => txt(mo.inkWrap, '03', { fam: D, weight: 600, size: 21, track: 0, color: INK }));
+
+/* ------------------------------------------------------------------- folios */
+function buildPage(parent, f, extraCss) {
+  const pg = div(parent, 'page', extraCss);
+  const rules = Array.from({ length: 13 }, (_, j) => div(pg, 'pg__rule', { top: 40 + j * 23 + 'px' }));
+  const inner = div(pg, 'pg__in');
+  div(inner, 'pg__cat', null, `${f.category.toUpperCase()} · N°${f.issue}`);
+  const title = div(inner, 'pg__title', null, f.title);
+  const by = div(inner, 'pg__by', null, f.author.toUpperCase());
+  const meta = div(inner, 'pg__meta', null, `${f.domain.toUpperCase()} · ${f.readMinutes} MIN READ`);
+  const note = f.comment ? div(inner, 'pg__note', null, `“${f.comment}”`) : null;
+  const foot = div(inner, 'pg__foot');
+  div(foot, 'pg__fig', null, String(f.likes));
+  const label = div(foot, 'pg__figl');
+  el('div', null, label, null, 'ENDORSEMENTS');
+  el('div', null, label, { textTransform: 'none', letterSpacing: '.04em' }, '@' + f.loggedBy);
+  return { pg, rules, note, parts: [[title, 23.45], [by, 23.95], [meta, 23.99], [note, 24.45], [foot, 24.6]].filter(([e]) => e) };
+}
+function buildFolio(f, i) {
+  const root = div(space, 'folio');
+  const front = div(root, 'face front');
+  const cv = div(front, 'cv');
+  const cover = div(cv, f.light ? 'cover cover--light' : 'cover', { background: f.coverColor });
+  const head = div(cover, 'cover__head');
+  el('span', 'cover__issue', head, null, `N°${f.issue}`);
+  el('span', null, head, null, f.category.toUpperCase());
+  const plate = div(cover, 'cover__plate', { height: pxs(Math.min(205 / f.ratio, 139.4)) });
+  const img = el('img', null, plate);
+  img.alt = '';
+  img.draggable = false;
+  img.src = f.image;
+  div(cover, 'cover__title', null, f.short);
+  div(cover, 'cover__by', null, f.author.toUpperCase());
+  const vCv = div(cv, 'veil');
+  const inside = div(front, 'inside', { background: f.endpaper });
+  div(inside, 'inside__frame');
+  el('span', 'inside__mark', inside, null, 'BLOGLIST INDEX');
+  el('span', 'inside__no', inside, null, `N°${f.issue}`);
+  const page = buildPage(root, f);
+  const back = div(root, 'face back', { background: f.spineColor });
+  const vBack = div(back, 'veil');
+  const spine = div(root, 'face spine', { background: f.spineColor });
+  el('span', null, spine, null, `${f.domain.toUpperCase()} · ${f.year}`);
+  const vSpine = div(spine, 'veil');
+  const fore = div(root, 'face fore');
+  const vFore = div(fore, 'veil');
+  const top = div(root, 'face top');
+  const vTop = div(top, 'veil');
+  const bottom = div(root, 'face bottom');
+  const vBottom = div(bottom, 'veil');
+  return { f, i, root, front, cv, inside, page, back, spine, fore, top, bottom, img, veils: [vCv, vBack, vSpine, vFore, vTop, vBottom], blur: blurFilter() };
+}
+const folios = FOLIOS.map(buildFolio);
+
+/* --------------------------------------------------------------------- data */
+const da = {};
+da.lines = Array.from({ length: 13 }, () => div(dataL, 'L'));
+da.strapMask = div(dataL, 'm');
+da.strap = txt(da.strapMask, 'ENDORSEMENT TRACE · RULED LEDGER', { fam: F, weight: 500, size: 15, track: 0.2, color: MIST });
+da.titleMask = div(dataL, 'm');
+da.title1 = txt(da.titleMask, 'Every endorsement', { fam: D, weight: 600, size: 58, track: -0.05, color: BONE });
+da.title2 = txt(da.titleMask, 'compounds.', { fam: D, weight: 600, size: 58, track: -0.05, color: EMBER });
+da.capMask = div(dataL, 'm');
+da.cap = txt(da.capMask, 'ENDORSEMENTS LOGGED', { fam: F, weight: 500, size: 14, track: 0.2, color: MIST });
+da.entryMask = div(dataL, 'm');
+da.entry = txt(da.entryMask, 'ENTRY 01 OF 12', { fam: F, weight: 500, size: 14, track: 0.2, color: MIST });
+da.valueMask = div(dataL, 'm');
+da.value = div(da.valueMask, 'L tx', { fontFamily: D, fontWeight: '600', fontSize: '124px', letterSpacing: '-0.04em', color: EMBER, fontVariantNumeric: 'tabular-nums', width: '330px', textAlign: 'right' }, '000');
+da.under = div(dataL, 'L', { background: EMBER });
+da.footMask = div(dataL, 'm');
+da.foot = txt(da.footMask, `12 ENTRIES · 5 CONTRIBUTORS · ${TOTAL} ENDORSEMENTS`, { fam: F, weight: 500, size: 14, track: 0.2, color: MIST });
+da.rows = RANK.map((fi, k) => {
+  const f = FOLIOS[fi];
+  const wrap = div(dataL, 'layer');
+  const rank = txt(wrap, pad2(k + 1), { fam: D, weight: 600, size: 15, track: 0, color: UNLIT });
+  const title = txt(wrap, f.short, { fam: D, weight: 600, size: 22, track: -0.04, color: UNLIT });
+  const titleBone = txt(wrap, f.short, { fam: D, weight: 600, size: 22, track: -0.04, color: BONE });
+  const handle = txt(wrap, '@' + f.loggedBy, { fam: F, weight: 500, size: 16, track: 0.03, color: UNLIT });
+  const fig = txt(wrap, String(f.likes), { fam: D, weight: 600, size: 26, track: -0.04, color: UNLIT });
+  const box = div(dataL, 'L box1');
+  const cell = buildPage(dataL, { ...f, comment: null }, { top: '0px', transformOrigin: '0 0' });
+  return { f, wrap, rank, title, titleBone, handle, fig, box, cell };
+});
+da.marker = div(dataL, 'L', { background: EMBER });
+da.svg = svg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, dataL);
+da.svg.style.position = 'absolute';
+da.svg.style.left = '0px';
+da.svg.style.top = '0px';
+da.grid = Array.from({ length: 13 }, () => svg('line', { stroke: FAINT, 'stroke-width': 1 }, da.svg));
+da.cross = [svg('line', { stroke: FAINT, 'stroke-width': 1 }, da.svg), svg('line', { stroke: FAINT, 'stroke-width': 1 }, da.svg)];
+da.ghost = svg('polyline', { fill: 'none', stroke: 'rgba(233, 237, 230, 0.22)', 'stroke-width': 1.25, 'stroke-linejoin': 'miter' }, da.svg);
+da.trace = svg('polyline', { fill: 'none', stroke: EMBER, 'stroke-width': 2.4, 'stroke-linejoin': 'miter', 'stroke-linecap': 'square' }, da.svg);
+da.head = svg('rect', { fill: EMBER, width: 10, height: 10 }, da.svg);
+da.vlabels = [0, 100, 200].map((v) => {
+  const mask = div(dataL, 'm');
+  return { v, mask, t: txt(mask, String(v), { fam: F, weight: 500, size: 13, track: 0.1, color: MIST }) };
+});
+
+/* ---------------------------------------------------------------------- end */
+const en = {};
+en.blogWrap = div(endL, 'layer');
+en.blog = txt(en.blogWrap, 'Blog', { fam: D, weight: 600, size: 196, track: -0.05, color: BONE });
+en.listWrap = div(endL, 'layer');
+en.list = txt(en.listWrap, 'List', { fam: D, weight: 600, size: 196, track: -0.05, color: EMBER });
+en.tagWrap = div(endL, 'layer');
+en.tag = txt(en.tagWrap, 'CURATED ENGINEERING WRITING', { fam: F, weight: 500, size: 25, track: 0.2, color: MIST });
+
+/* ==================================================================== layout */
+// Measured once, after the fonts are in. Everything below is static geometry.
+const G = {};
+function layout() {
+  measureTexts();
+
+  // Hook: BLOG above the rule, right-aligned to the seam; LIST below, left-aligned.
+  const b = hk.blog, l = hk.list;
+  G.hk = {};
+  G.hk.bx = 936 - b.inkR;
+  G.hk.bBase = 540 - 34;
+  G.hk.bMask = { x: G.hk.bx - 60, y: G.hk.bBase - b.capH - 60, w: b.adv + 140, h: 540 - (G.hk.bBase - b.capH - 60) };
+  G.hk.lx = 984 - l.inkL;
+  G.hk.lBase = 574 + l.capH;
+  G.hk.lMask = { x: G.hk.lx - 60, y: 541, w: l.adv + 140, h: G.hk.lBase + 60 - 541 };
+  rect(hk.bMask, G.hk.bMask.x, G.hk.bMask.y, G.hk.bMask.w, G.hk.bMask.h);
+  rect(hk.lMask, G.hk.lMask.x, G.hk.lMask.y, G.hk.lMask.w, G.hk.lMask.h);
+
+  // Phrase A on one baseline: x positions in line coordinates.
+  G.pa = { x: [], space: 60, base: 734 };
+  let x = 0;
+  pa.words.forEach((w, i) => {
+    G.pa.x[i] = x;
+    x += w.t.adv + G.pa.space;
+  });
+  G.pa.len = x - G.pa.space;
+  G.pa.cap = pa.words[0].t.capH;
+  G.pa.sFull = 1700 / G.pa.len;
+  pa.words.forEach((w, i) => {
+    const mx = G.pa.x[i] - 40, my = -G.pa.cap - 70;
+    rect(w.mask, mx, my, w.t.adv + 80, G.pa.cap + 70 + 18);
+    atBase(w.t, G.pa.x[i] - mx, -my);
+  });
+  rect(pa.inkWrap, -200, -500, G.pa.len + 400, 800);
+  pa.ink.forEach((T, i) => atBase(T, G.pa.x[i] + 200, 500));
+  G.pa.bar = { x0: G.pa.x[2] - 26, x1: G.pa.x[4] + pa.words[4].t.adv + 20, y0: -G.pa.cap - 24, y1: 16 };
+
+  // Phrase B: three lines that feed upward; words start after the method numerals.
+  G.pb = { xw: 270, xn: 120, pitch: 224, cap: pb.lines[0].mist.capH };
+  G.pb.adv = pb.lines.map((L) => L.mist.adv);
+
+  // Morph geometry.
+  G.mo = {
+    TW: 330, TH: 88, TY0: 496, TY1: 584,
+    TX: [0, 1, 2, 3].map((k) => 258 + k * 358),
+    SY: [0, 1, 2, 3].map((k) => 260 + k * 140), SH: 140, SX0: 120, SX1: 1800,
+    FX: [0, 1, 2, 3].map((k) => 355 + k * 320), FY0: 374, FY1: 706,
+    FXc: [0, 1, 2, 3].map((k) => 480 + k * 320), TS: 140 / 332,
+  };
+
+  // Data: ledger rows and plot.
+  G.da = { LY: Array.from({ length: 13 }, (_, j) => 300 + j * 54), PX0: 1100, PX1: 1800, PY0: 300, PY1: 948 };
+  G.da.V = [[G.da.PX0, G.da.PY1]];
+  CUM.forEach((c, k) => G.da.V.push([G.da.PX0 + ((k + 1) / 12) * 700, G.da.PY1 - (c / 200) * 648]));
+  da.rows.forEach((R) => {
+    R.title.el.style.width = '530px';
+    R.titleBone.el.style.width = '530px';
+    R.title.el.classList.add('ell');
+    R.titleBone.el.classList.add('ell');
+  });
+
+  // End title: the wordmark split exactly at the seam, caps centred on the frame.
+  G.en = { cap: en.blog.capH };
+  G.en.base = 540 + G.en.cap / 2;
+  G.en.bx = 952 - en.blog.inkR;
+  G.en.lx = 968 - en.list.inkL;
+  G.en.bInkL = G.en.bx + en.blog.inkL;
+  G.en.lInkR = G.en.lx + en.list.inkR;
+  G.en.tagBase = G.en.base + 96;
+  G.en.tagX = 960 - en.tag.adv / 2 + (0.2 * 25) / 2;
+}
+
+/* =================================================================== the mark */
+// Bar 20, final half-bar: the panes grow out of the seam on a critically damped spring and lock at
+// 39.90 s, so the mark is still visibly forming on beat 79 and t = 40.00 equals t = 0.00.
+const MARK_GROW = 39.2, MARK_LOCK = 39.9;
+const markGrow = (t) => spring(span(t, MARK_GROW, MARK_LOCK), 8, 1);
+function panes(t) {
+  if (t <= 0 || t >= MARK_LOCK) return { b: [840, 420, 960, 660], e: [960, 420, 1080, 660], dx: () => 0 };
+  if (t < 0.62) {
+    const dx = (tt) => 1150 * Math.pow(span(tt, 0, 0.62), 2.4);
+    const d = dx(t);
+    return { b: [840 - d, 420, 960 - d, 660], e: [960 + d, 420, 1080 + d, 660], dx };
+  }
+  if (t >= MARK_GROW) {
+    const e = markGrow(t);
+    const w = 120 * e, h = lerp(G.en.cap, 240, e);
+    return { b: [960 - w, 540 - h / 2, 960, 540 + h / 2], e: [960, 540 - h / 2, 960 + w, 540 + h / 2], dx: () => 0 };
+  }
+  return null;
+}
+function renderMark(t) {
+  const P = panes(t);
+  if (!P) {
+    vis(mk.b, false);
+    vis(mk.e, false);
+  } else {
+    const v = vel(P.dx, t);
+    for (const [e, r, B, s] of [[mk.b, P.b, mk.bBlur, -1], [mk.e, P.e, mk.eBlur, 1]]) {
+      const on = r[2] > 0 && r[0] < W && r[2] - r[0] > 0.02;
+      vis(e, on);
+      if (on) {
+        rect2(e, r[0], r[1], r[2], r[3]);
+        setBlur(e, B, s * v, 0);
+      }
+    }
+  }
+}
+
+/** The ember seam / reading rule / trace cut: one line element through the whole reel. */
+function seamAt(t) {
+  if (t <= 0 || t >= MARK_LOCK) return null;
+  if (t < 0.5) return { cx: 960.5, cy: 540.5, len: 240 + 840 * expOut(span(t, 0, 0.42)), ang: 90, th: 1 };
+  if (t < 1.0) {
+    const e = expInOut(span(t, 0.5, 1.0));
+    return { cx: 960.5, cy: 540.5, len: lerp(1080, 1940, e), ang: 90 * (1 - e), th: 1 };
+  }
+  if (t < 9.3) {
+    let y = lerp(540.5, 760.5, expInOut(span(t, 1.7, 2.0)));
+    if (t >= 6.0) y = 540 + (760.5 - 540) * pbPush(t); // phrase B's camera push carries its baseline
+    const k = expInOut(span(t, 9.0, 9.25));
+    const x0 = lerp(-10, 48, k), x1 = lerp(1930, 1872, k);
+    return { cx: (x0 + x1) / 2, cy: y, len: x1 - x0, ang: 0, th: 1 };
+  }
+  if (t < 36.0) return null;
+  if (t < 37.6) {
+    const len = 1760 * expOut(span(t, 36.0, 36.18));
+    if (len < 0.5) return null;
+    return { cx: 80 + len / 2, cy: 540, len, ang: 0, th: 2 };
+  }
+  if (t < 38.0) {
+    const e = expInOut(span(t, 37.6, 38.0));
+    return { cx: lerp(960, 960.5, e), cy: lerp(540, 540.5, e), len: lerp(1760, 420, e), ang: 90 * e, th: lerp(2, 1, e) };
+  }
+  let len;
+  if (t < MARK_GROW) len = lerp(420, G.en.cap + 36, expInOut(span(t, 38.0, 38.45)));
+  else len = lerp(G.en.cap, 240, markGrow(t));
+  return { cx: 960.5, cy: 540, len, ang: 90, th: 1 };
+}
+function renderSeam(t) {
+  const s = seamAt(t);
+  if (!s) return vis(mk.seam, false);
+  line(mk.seam, s.cx, s.cy, s.len, s.ang, s.th, EMBER);
+}
+
+/* ======================================================================= hook */
+function renderHook(t) {
+  const on = t >= 0.9 && t < 1.9;
+  vis(hookL, on);
+  if (!on) return;
+  const g = G.hk;
+  const rise = expOut(span(t, 0.9, 1.32));
+  const hinge = expIn(span(t, 1.5, 1.86));
+  place(hk.bMask, g.bMask.x, g.bMask.y, ` rotateX(${r3(90 * hinge)}deg)`);
+  place(hk.lMask, g.lMask.x, g.lMask.y, ` rotateX(${r3(-90 * hinge)}deg)`);
+  atBase(hk.blog, g.bx - g.bMask.x, g.bBase - g.bMask.y + (1 - rise) * (hk.blog.capH + 80));
+  atBase(hk.list, g.lx - g.lMask.x, g.lBase - g.lMask.y - (1 - rise) * (hk.list.capH + 80));
+}
+
+/* ======================================================================= type */
+// Phrase A rides the rule like a carriage. The words sit SPREAD px apart, so exactly one whole word is
+// in frame on each beat; on the pull-back the gaps close and the sentence assembles on the rule.
+// focus is the line-x shown at the frame centre.
+const SPREAD = 800;
+const paGap = (t) => SPREAD * (1 - expInOut(span(t, 4.5, 5.0)));
+const paX = (i, t) => G.pa.x[i] + paGap(t) * i;
+function paView(t) {
+  const g = G.pa;
+  const centre = (i) => g.x[i] + SPREAD * i + pa.words[i].t.adv / 2;
+  let focus = centre(0), s = 1;
+  for (let i = 1; i < 5; i++) focus = lerp(focus, centre(i), spring(span(t, 2.0 + 0.5 * i, 2.46 + 0.5 * i), 9, 1));
+  const pull = expInOut(span(t, 4.5, 5.0));
+  focus = lerp(focus, g.len / 2, pull);
+  s = lerp(1, g.sFull, pull);
+  const push = expOut(span(t, 5.5, 5.9));
+  s = s * lerp(1, 1.05, push);
+  const exit = expInOut(span(t, 6.0, 6.45));
+  focus += exit * (g.len + (960 + 80) / s - focus + 40);
+  return { X: 960 - focus * s, s };
+}
+function renderType(t) {
+  const on = t >= 2.0 && t < 10.0;
+  vis(typeL, on);
+  if (!on) return;
+  const g = G.pa;
+
+  // ---- phrase A
+  const aOn = t < 6.46;
+  vis(pa.root, aOn);
+  if (aOn) {
+    const v = paView(t);
+    place(pa.root, v.X, g.base, ` scale(${r3(v.s)})`);
+    const zooming = (t > 4.5 && t < 5.0) || (t > 5.5 && t < 5.9);
+    if (zooming) clearBlur(pa.root);
+    else setBlur(pa.root, pa.blur, vel((tt) => paView(tt).X, t), 0, v.s);
+    pa.words.forEach((w, i) => {
+      const ti = 2.0 + 0.5 * i;
+      const shown = t >= ti;
+      vis(w.mask, shown);
+      if (!shown) return;
+      const e = expOut(span(t, ti, ti + 0.4));
+      const mx = paX(i, t) - 40, my = -g.cap - 70;
+      place(w.mask, mx, my);
+      if (i % 2 === 0) {
+        atBase(w.t, 40, -my + (1 - e) * (g.cap + 90));
+        noClip(w.t.el);
+      } else {
+        atBase(w.t, 40 + 90 * (1 - e), -my);
+        inset(w.t.el, -60, (1 - e) * (w.t.adv + 60) - 40, -60, -40);
+      }
+    });
+    const barOn = t >= 5.0;
+    vis(pa.bar, barOn);
+    vis(pa.inkWrap, barOn);
+    if (barOn) {
+      const B = g.bar;
+      const w = (B.x1 - B.x0) * expOut(span(t, 5.0, 5.36));
+      rect(pa.bar, B.x0, B.y0, w, B.y1 - B.y0);
+      inset(pa.inkWrap, B.y0 + 500, G.pa.len + 200 - (B.x0 + w), 300 - B.y1, B.x0 + 200);
+    }
+  }
+
+  // ---- phrase B
+  const bOn = t >= 6.0 && t < 10.0;
+  vis(pb.root, bOn);
+  if (!bOn) return;
+  const gb = G.pb;
+  const S = pbPush(t);
+  push(pb.root, S);
+  const yOf = (j, tt) => {
+    let y = g.base;
+    for (let k = j + 1; k < 3; k++) y -= gb.pitch * expOut(span(tt, 6.0 + 0.5 * k, 6.38 + 0.5 * k));
+    return y;
+  };
+  const enter = (tt) => 1760 * (1 - expInOut(span(tt, 6.0, 6.45)));
+  const textOn = t < 9.3;
+  const ruleK = expInOut(span(t, 9.0, 9.25));
+  pb.lines.forEach((L, j) => {
+    const y = yOf(j, t);
+    // Each line leaves a hairline rule behind as it feeds up (the ember rule stays at 760).
+    const fed = j < 2 && t >= 6.0 + 0.5 * (j + 1) && t < 9.3;
+    if (fed) hline(L.rule, lerp(0, 48, ruleK), lerp(1920, 1872, ruleK), y + 26, RULE);
+    else vis(L.rule, false);
+    const tj = 6.0 + 0.5 * j;
+    const shown = textOn && t >= tj;
+    vis(L.mask, shown);
+    if (shown) {
+      const mx = gb.xw - 40, my = y - gb.cap - 60;
+      rect(L.mask, mx, my, j === 0 ? W - mx : G.pb.adv[j] + 80, gb.cap + 60 + 20);
+      let dx = 0, dy = 0;
+      if (j === 0) dx = enter(t);
+      else dy = (1 - expOut(span(t, tj, tj + 0.4))) * (gb.cap + 80);
+      atBase(L.mist, gb.xw - mx + dx, y - my + dy);
+      if (j === 0) setBlur(L.mist.el, pb.blur, vel(enter, t), 0);
+    }
+    const nt = 7.5 + 0.06 * j;
+    const nShown = textOn && t >= nt;
+    vis(L.numMask, nShown);
+    if (nShown) {
+      const ny = y - gb.cap + L.num.capH;
+      const mx = gb.xn - 10, my = ny - L.num.capH - 30;
+      rect(L.numMask, mx, my, L.num.adv + 30, L.num.capH + 30 + 8);
+      atBase(L.num, gb.xn - mx, ny - my + (1 - expOut(span(t, nt, nt + 0.35))) * (L.num.capH + 40));
+    }
+  });
+  // Bone ink wipe across all three lines.
+  const wipeOn = textOn && t >= 8.0;
+  vis(pb.boneWrap, wipeOn);
+  if (wipeOn) {
+    pb.bone.forEach((T, j) => atBase(T, gb.xw, yOf(j, t)));
+    const X = lerp(gb.xw - 30, gb.xw + Math.max(...gb.adv) + 60, expInOut(span(t, 8.0, 8.45)));
+    inset(pb.boneWrap, 0, W - X, 0, 0);
+  }
+  // The highlight bar rises behind ENDORSE, grows into the rule frame, hollows out and collapses.
+  const barOn = t >= 8.5;
+  vis(pb.bar, barOn);
+  vis(pb.inkWrap, barOn && textOn);
+  vis(pb.hollow, barOn && t >= 9.12);
+  if (barOn) {
+    const y1 = yOf(1, t);
+    const bx0 = gb.xw - 26, bx1 = gb.xw + gb.adv[1] + 26, by0 = y1 - gb.cap - 22, by1 = y1 + 20;
+    const grow = expOut(span(t, 8.5, 8.86));
+    let r = [bx0, by1 - (by1 - by0) * grow, bx1, by1];
+    const e = expInOut(span(t, 9.0, 9.3));
+    const FR = [unpush(48, 960, S), unpush(48, 540, S), unpush(1872, 960, S), unpush(1032, 540, S)];
+    r = r.map((v, k) => lerp(v, FR[k], e));
+    const c = expInOut(span(t, 9.5, 9.95));
+    r[1] = lerp(r[1], 540, c);
+    r[3] = lerp(r[3], unpush(541, 540, S), c);
+    rect2(pb.bar, r[0], r[1], r[2], r[3]);
+    if (textOn) {
+      atBase(pb.ink, gb.xw, y1);
+      inset(pb.inkWrap, r[1], W - r[2], H - r[3], r[0]);
+    }
+    if (t >= 9.12) {
+      const hk2 = expOut(span(t, 9.12, 9.42));
+      const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+      const hw = ((r[2] - r[0]) / 2 - 1) * hk2, hh = Math.max(0, ((r[3] - r[1]) / 2 - 1) * hk2);
+      rect2(pb.hollow, cx - hw, cy - hh, cx + hw, cy + hh);
+    }
+  }
+}
+
+/* ====================================================================== morph */
+// Box k: tab -> essay strip -> folded folio outline.
+function moBox(k, t) {
+  const g = G.mo;
+  const tab = [g.TX[k], g.TY0, g.TX[k] + g.TW, g.TY1];
+  const strip = [g.SX0, g.SY[k], g.SX1, g.SY[k] + g.SH];
+  const e = expInOut(span(t, 13.5, 13.95));
+  let r = tab.map((v, i) => lerp(v, strip[i], e));
+  // The fold: both ends close in on the folio's centre line; the strip keeps its row and height.
+  const tf = 15.5 + 0.5 * k, hw = (250 * g.TS) / 2;
+  const e1 = expInOut(span(t, tf, tf + 0.34));
+  r = [lerp(r[0], g.FXc[k] - hw, e1), r[1], lerp(r[2], g.FXc[k] + hw, e1), r[3]];
+  return r;
+}
+/** The strip's contents clip away faster than the crease lines close, ahead of the cover. */
+function moContentBox(k, t) {
+  const g = G.mo, b = moBox(k, t), tf = 15.5 + 0.5 * k;
+  const e = expInOut(span(t, tf, tf + 0.24));
+  return [lerp(b[0], g.FXc[k], e), b[1], lerp(b[2], g.FXc[k], e), b[3]];
+}
+const LINE_TARGET = (i) => (i >= 1 && i <= 4 ? { k: i - 1, edge: 0 } : i >= 6 && i <= 9 ? { k: i - 6, edge: 1 } : i === 5 ? { k: 0, edge: 2 } : null);
+function fillX(t) {
+  const g = G.mo;
+  let x = g.TX[0];
+  for (let j = 1; j < 4; j++) x += 358 * spring(span(t, 11.5 + 0.5 * j, 11.86 + 0.5 * j), 9, 1);
+  return x;
+}
+function renderMorph(t) {
+  const on = t >= 10.0 && t < 18.0;
+  vis(morphL, on);
+  if (!on) return;
+  const g = G.mo;
+
+  // ---- hairlines: split, index, regroup into tab edges
+  for (let i = 0; i < 11; i++) {
+    const L = mo.lines[i];
+    const color = i === 5 ? EMBER : RULE;
+    const y0 = 540 + (i - 5) * 64;
+    let x0 = 48, x1 = 1872, y = 540 + (i - 5) * 64 * expOut(span(t, 10.0, 10.45));
+    const r = expInOut(span(t, 10.5, 10.95));
+    x0 = lerp(x0, 240, r);
+    x1 = lerp(x1, 1680, r);
+    const m = expOut(span(t, 11.0 + 0.012 * i, 11.4 + 0.012 * i));
+    const tg = LINE_TARGET(i);
+    if (t >= 11.0) {
+      if (!tg) {
+        const c = (x0 + x1) / 2;
+        x0 = lerp(x0, c, m);
+        x1 = lerp(x1, c, m);
+      } else {
+        const ty = tg.edge === 0 ? g.TY0 : g.TY1 - 1;
+        x0 = lerp(x0, g.TX[tg.k], m);
+        x1 = lerp(x1, g.TX[tg.k] + g.TW, m);
+        y = lerp(y0, ty, m);
+      }
+    }
+    // After the regroup the edges follow the tab / strip / fold box; the ember line becomes the fill.
+    if (t >= 11.4 + 0.012 * i && tg && tg.edge < 2) {
+      const b = moBox(tg.k, t);
+      const done = t >= 15.5 + 0.5 * tg.k + 0.45;
+      if (done) {
+        vis(L, false);
+        continue;
+      }
+      x0 = b[0];
+      x1 = b[2];
+      y = tg.edge === 0 ? b[1] : b[3] - 1;
+    }
+    if (i === 5 && t >= 11.5) {
+      vis(L, false);
+      continue;
+    }
+    hline(L, x0, x1, y, color);
+  }
+  // Index numerals tick in beside the hairlines, then drop away before the regroup.
+  mo.nums.forEach((N, i) => {
+    const ti = 10.5 + 0.035 * i;
+    const shown = t >= ti && t < 11.2;
+    vis(N.mask, shown);
+    if (!shown) return;
+    const y = 540 + (i - 5) * 64;
+    const rise = expOut(span(t, ti, ti + 0.3)), drop = expIn(span(t, 11.0, 11.18));
+    const mx = 150, my = y - 13 - 20;
+    rect(N.mask, mx, my, 70, 13 + 20 + 1);
+    atBase(N.t, 0, 20 + 13 + (1 - rise) * 26 + drop * 26);
+  });
+  // Vertical tab edges grow out of each tab's centre line, then follow the box.
+  for (let k = 0; k < 4; k++) {
+    const tf = 15.5 + 0.5 * k;
+    for (let s = 0; s < 2; s++) {
+      const E = mo.vedges[k * 2 + s];
+      if (t < 11.25 || t >= tf + 0.45) {
+        vis(E, false);
+        continue;
+      }
+      const b = moBox(k, t);
+      const grow = expOut(span(t, 11.25, 11.55));
+      const cy = (b[1] + b[3]) / 2, hh = ((b[3] - b[1]) / 2) * grow;
+      vline(E, s ? b[2] - 1 : b[0], cy - hh, cy + hh, RULE);
+    }
+  }
+  // Active-tab fill: grows from the ember line, steps across the tabs, then becomes the strip marker.
+  const fillOn = t >= 11.5 && t < 13.5;
+  const inkOn = t >= 11.5 && t < 13.95;
+  vis(mo.fill, fillOn);
+  vis(mo.inkWrap, inkOn);
+  let fillRect = null;
+  if (fillOn) {
+    const fh = (g.TH - 2) * expOut(span(t, 11.5, 11.82));
+    const fx = fillX(t);
+    fillRect = [fx + 1, g.TY1 - 1 - fh, fx + g.TW - 1, g.TY1];
+    rect2(mo.fill, fillRect[0], fillRect[1], fillRect[2], fillRect[3]);
+    setBlur(mo.fill, mo.fillBlur, vel(fillX, t), 0);
+    // Ink copies of the labels show only where the fill is, and never below the labels' own masks.
+    const maskBottom = 540 + mo.strips[0].label.capH / 2 + 8;
+    inset(mo.inkWrap, fillRect[1], W - fillRect[2], H - Math.min(fillRect[3], maskBottom), fillRect[0]);
+  } else clearBlur(mo.fill);
+  // Strip marker: the fill collapses into a 6 px ember index bar that steps down the strips.
+  const markOn = t >= 13.5 && t < 17.15;
+  vis(mo.marker, markOn);
+  if (markOn) {
+    let y = g.SY[0];
+    for (let s = 1; s < 4; s++) y = lerp(y, g.SY[s], expOut(span(t, 14.0 + 0.5 * s, 14.3 + 0.5 * s)));
+    const m = [121, y + 1, 127, y + g.SH - 1];
+    const fx = g.TX[3];
+    const from = [fx + 1, g.TY0 + 1, fx + g.TW - 1, g.TY1 - 1];
+    const e = expInOut(span(t, 13.5, 13.95));
+    let r = from.map((v, k) => lerp(v, m[k], e));
+    const shrink = expIn(span(t, 17.0, 17.15));
+    r[1] = lerp(r[1], (r[1] + r[3]) / 2, shrink);
+    r[3] = lerp(r[3], (r[1] + r[3]) / 2, shrink);
+    rect2(mo.marker, r[0], r[1], r[2], r[3]);
+    if (inkOn) inset(mo.inkWrap, r[1], W - r[2], H - r[3], r[0]);
+  }
+  // Labels, counts and strip contents, clipped to their box.
+  mo.strips.forEach((S, k) => {
+    const tf = 15.5 + 0.5 * k;
+    const shown = t >= 11.3 && t < tf + 0.45;
+    vis(S.wrap, shown);
+    if (!shown) return;
+    const b = t >= tf ? moContentBox(k, t) : moBox(k, t);
+    inset(S.wrap, b[1], W - b[2], H - b[3], b[0]);
+    const lr = expOut(span(t, 11.3 + 0.04 * k, 11.64 + 0.04 * k));
+    const toStrip = expInOut(span(t, 13.5, 13.95));
+    const tabBase = 540 + S.label.capH / 2;
+    const lx = lerp(g.TX[k] + 28, 156, toStrip);
+    const ly = lerp(tabBase, g.SY[k] + 70 + S.label.capH / 2, toStrip);
+    rect(S.labelMask, lx - 10, ly - S.label.capH - 24, S.label.adv + 30, S.label.capH + 24 + 8);
+    atBase(S.label, 10, S.label.capH + 24 + (1 - lr) * (S.label.capH + 30));
+    const cx = g.TX[k] + g.TW - 28 - S.count.adv;
+    const countOn = t < 13.75;
+    vis(S.countMask, countOn);
+    if (countOn) {
+      rect(S.countMask, cx - 8, tabBase - S.count.capH - 24, S.count.adv + 20, S.count.capH + 24 + 8);
+      atBase(S.count, 8, S.count.capH + 24 + (1 - lr) * (S.count.capH + 30) + expIn(span(t, 13.5, 13.72)) * (S.count.capH + 30));
+    }
+    if (inkOn) {
+      atBase(mo.inkLabels[k], lx, ly + (1 - lr) * (S.label.capH + 30));
+      atBase(mo.inkCounts[k], cx, tabBase + (1 - lr) * (S.count.capH + 30) + expIn(span(t, 13.5, 13.72)) * (S.count.capH + 30));
+    }
+    const ts = 14.0 + 0.5 * k;
+    const sOn = t >= ts;
+    vis(S.title.el, sOn);
+    vis(S.authorMask, sOn);
+    vis(S.figMask, sOn);
+    if (sOn) {
+      const e = expOut(span(t, ts, ts + 0.38));
+      const ty = g.SY[k] + 78;
+      atBase(S.title, 420 + 60 * (1 - e), ty);
+      inset(S.title.el, -40, (1 - e) * (S.title.adv + 60) - 40, -40, -40);
+      const ea = expOut(span(t, ts + 0.08, ts + 0.42));
+      const ay = g.SY[k] + 113;
+      rect(S.authorMask, 412, ay - S.author.capH - 20, S.author.adv + 30, S.author.capH + 20 + 8);
+      atBase(S.author, 10, S.author.capH + 20 + (1 - ea) * (S.author.capH + 26));
+      const ef = expOut(span(t, ts + 0.05, ts + 0.4));
+      const fy = g.SY[k] + 94;
+      const fx = 1768 - S.fig.inkR;
+      rect(S.figMask, fx - 10, fy - S.fig.capH - 24, S.fig.adv + 30, S.fig.capH + 24 + 8);
+      atBase(S.fig, 10, S.fig.capH + 24 + (1 - ef) * (S.fig.capH + 30));
+    }
+  });
+}
+
+/* ===================================================================== folios */
+// Superellipse ring |x/a|^4 + |y/b|^4 = 1 (the app's orbit ring), sampled at 720 points and
+// parameterised by arc length, laid in a plane tilted 60 degrees towards the camera.
+const RING = { a: 700, b: 430, phi: (60 * Math.PI) / 180, cy: 520, u0: 0.25, n: 720 };
+(() => {
+  const xs = new Float64Array(RING.n + 1), ys = new Float64Array(RING.n + 1), cum = new Float64Array(RING.n + 1);
+  for (let k = 0; k <= RING.n; k++) {
+    const th = (k / RING.n) * Math.PI * 2;
+    const c = Math.cos(th), s = Math.sin(th);
+    xs[k] = RING.a * Math.sign(c) * Math.pow(Math.abs(c), 0.5);
+    ys[k] = RING.b * Math.sign(s) * Math.pow(Math.abs(s), 0.5);
+    if (k > 0) cum[k] = cum[k - 1] + Math.hypot(xs[k] - xs[k - 1], ys[k] - ys[k - 1]);
+  }
+  Object.assign(RING, { xs, ys, cum, total: cum[RING.n] });
+})();
+function ringAt(u) {
+  u = ((u % 1) + 1) % 1;
+  const target = u * RING.total;
+  let lo = 0, hi = RING.n;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (RING.cum[mid] < target) lo = mid;
+    else hi = mid;
+  }
+  const f = (target - RING.cum[lo]) / (RING.cum[hi] - RING.cum[lo] || 1);
+  const lx = RING.xs[lo] + (RING.xs[hi] - RING.xs[lo]) * f;
+  const ly = RING.ys[lo] + (RING.ys[hi] - RING.ys[lo]) * f;
+  return { x: 960 + lx, y: RING.cy + ly * Math.cos(RING.phi), z: ly * Math.sin(RING.phi) };
+}
+function ringPhase(t) {
+  let p = 0.016 * Math.max(0, t - 19.0);
+  for (let b = 40; b <= 45; b++) p += expInOut(span(t, b * 0.5, b * 0.5 + 0.38)) / 12;
+  return p;
+}
+const pose = () => ({ x: 960, y: 540, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, open: 0, dk: 0, dim: 0 });
+const mix = (A, B, e) => {
+  const o = {};
+  for (const k in A) o[k] = typeof A[k] === 'number' ? lerp(A[k], B[k], e) : A[k];
+  return o;
+};
+function ringPose(i, t) {
+  const p = ringAt(i / 12 + RING.u0 + ringPhase(t));
+  const S = pose();
+  S.x = p.x;
+  S.y = p.y;
+  S.z = p.z;
+  S.rz = TILTS[i] * 0.55 + Math.sin(t * 0.9 + i * 1.3) * 1.4;
+  S.ry = ((960 - p.x) / 960) * 16;
+  S.rx = -6;
+  S.sx = S.sy = 0.8;
+  S.dk = 1;
+  return S;
+}
+function camZoom() {
+  return 1;
+}
+/** B35: the four thumbnail folios gather from their strip rows into one row at full size. */
+const gatherAt = (k, t) => expInOut(span(t, 17.46 + 0.03 * k, 17.94 + 0.03 * k));
+function leadPose(k, t) {
+  const S = pose();
+  S.x = G.mo.FX[k] + 125;
+  S.y = 540;
+  const e = expOut(span(t, 18.0 + 0.04 * k, 18.46 + 0.04 * k));
+  S.ry = -34 * e;
+  S.rx = 10 * e;
+  S.z = 70 * e;
+  S.dk = e;
+  return S;
+}
+/** B37: each category lead deals its two siblings out above and below it, a 3 x 4 index wall. */
+function fanPose(i, t) {
+  const lead = LEADS.indexOf(i);
+  const k = lead >= 0 ? lead : SIBLINGS.findIndex((s) => s.includes(i));
+  const S = leadPose(k, t);
+  const sc = 1 - 0.2 * expOut(span(t, 18.5, 18.9));
+  S.sx = S.sy = sc;
+  if (lead >= 0) return S;
+  const j = SIBLINGS[k].indexOf(i);
+  const e = expOut(span(t, 18.5 + 0.04 * j, 18.92 + 0.04 * j));
+  S.y += (j ? 1 : -1) * 300 * e;
+  S.z -= 40 * (1 - e);
+  S.vis = t >= 18.5;
+  return S;
+}
+const FOCUS = { x: 1157, y: 540, z: 40, rx: 3, ry: -16, rz: 0, sx: 1.9, sy: 1.9, open: 0, dk: 1, dim: 0 };
+const FLAT = { x: 960 + 125 * 1.9, y: 540, z: 0, rx: 0, ry: 0, rz: 0, sx: 1.9, sy: 1.9, open: 180, dk: 0, dim: 0 };
+const CLIMAX = { colStart: 36.25, colStep: 0.125, open: 0.42, snap: 37.5, collapse0: 37.62, collapse1: 37.95 };
+function colOpen(c, t) {
+  const tc = CLIMAX.colStart + CLIMAX.colStep * c;
+  return spring(span(t, tc, tc + CLIMAX.open), 9.5, 0.92) * (1 - expIn(span(t, CLIMAX.snap, CLIMAX.snap + 0.12)));
+}
+function openMean(t) {
+  let s = 0;
+  for (let c = 0; c < 6; c++) s += colOpen(c, t);
+  return s / 6;
+}
+function cellOf(i) {
+  const r = RANK_OF[i];
+  const row = r < 6 ? 0 : 1, col = r % 6;
+  return { r, row, col, x: 80 + col * 296 + 210, y: row ? 657 : 423 };
+}
+/** Pose of folio i at time t, or null when it is not on screen. Pure function of (i, t). */
+function folioPose(i, t) {
+  const lead = LEADS.indexOf(i);
+  if (t < 18.0) {
+    if (lead < 0) return null;
+    const tf = 15.5 + 0.5 * lead;
+    if (t < tf + 0.16) return null;
+    const S = pose();
+    const g = gatherAt(lead, t);
+    S.x = G.mo.FXc[lead];
+    S.y = lerp(G.mo.SY[lead] + 70, 540, g);
+    S.sx = S.sy = lerp(G.mo.TS, 1, g);
+    S.fold = t < tf + 0.45;
+    return S;
+  }
+  if (t < 19.0) {
+    const S = fanPose(i, t);
+    if (S.vis === false) return null;
+    return S;
+  }
+  if (t < 25.0) {
+    const stag = 0.022 * i;
+    const e = expInOut(span(t, 19.0 + stag, 19.56 + stag));
+    let S = mix(fanPose(i, 18.999), ringPose(i, t), e);
+    if (i === 0) {
+      const f = expInOut(span(t, 22.0, 22.85));
+      S = mix(S, FOCUS, f);
+      S.open = 158 * spring(span(t, 23.0, 23.75), 9, 0.9);
+    } else {
+      const r = expInOut(span(t, 22.0, 22.9));
+      S.z -= 460 * r;
+      S.sx *= 1 - 0.1 * r;
+      S.sy *= 1 - 0.1 * r;
+      S.dim = 0.62 * r;
+    }
+    return S;
+  }
+  if (t < 34.5) {
+    if (i === 0) {
+      if (t >= 26.36) return null;
+      const e = expInOut(span(t, 25.0, 25.95));
+      const S = mix({ ...FOCUS, open: 158 }, FLAT, e);
+      S.flat = t >= 26.0;
+      return S;
+    }
+    if (t >= 25.55) return null;
+    const S = ringPose(i, t);
+    S.z -= 460;
+    S.sx *= 0.9;
+    S.sy *= 0.9;
+    S.dim = 0.62;
+    const dx = S.x - 960, dy = S.y - 540, d = Math.hypot(dx, dy) || 1;
+    const out = 1900 * expIn(span(t, 25.0, 25.55));
+    S.x += (dx / d) * out;
+    S.y += (dy / d) * out;
+    return S;
+  }
+  // Climax: pull in, lock, ripple open, snap shut, collapse onto the seam.
+  const c = cellOf(i);
+  if (t < 35.0 || t >= CLIMAX.collapse1) return null;
+  const S = pose();
+  const xoff = -70 * (1 - openMean(t));
+  S.x = c.x + xoff;
+  S.y = c.y;
+  S.sx = S.sy = 0.56;
+  if (t < 36.0) {
+    // Each row splits at the centre seam: three covers rack in from the left, three from the right,
+    // accelerating inward as rigid trains and locking into their cells on the downbeat at 36.0.
+    const side = c.col >= 3 ? 1 : -1;
+    S.x += side * 1000 * (1 - Math.pow(span(t, 35.0, 36.0), 2.6));
+    S.pull = true;
+    return S;
+  }
+  S.dk = 0.5;
+  S.open = 158 * colOpen(c.col, t);
+  const e = expInOut(span(t, CLIMAX.collapse0, CLIMAX.collapse1));
+  S.x = lerp(S.x, 960, e);
+  S.sx = 0.56 * (1 - e);
+  S.collapse = e > 0;
+  return S;
+}
+function folioXY(i, t) {
+  const S = folioPose(i, t);
+  return S ? [S.x, S.y] : [0, 0];
+}
+
+function renderFolios(t) {
+  const zoom = camZoom(t);
+  const shown = [];
+  folios.forEach((F, i) => {
+    const S = folioPose(i, t);
+    vis(F.root, !!S);
+    if (!S) return;
+    shown.push([S.z, i]);
+    const d = 21 * S.dk;
+    F.root.style.transform =
+      `translate(960px, 540px) scale(${r3(zoom)}) translate(-960px, -540px) ` +
+      `translate3d(${r3(S.x)}px, ${r3(S.y)}px, ${r3(S.z)}px) rotateZ(${r3(S.rz)}deg) rotateX(${r3(S.rx)}deg) rotateY(${r3(S.ry)}deg) ` +
+      `scale3d(${r3(S.sx)}, ${r3(S.sy)}, ${r3((S.sx + S.sy) / 2)}) translate(-125px, -166px)`;
+    F.front.style.transform = `translateZ(${r3(d / 2)}px) rotateY(${r3(-S.open)}deg)`;
+    const pageOn = S.open > 0.5;
+    vis(F.page.pg, pageOn);
+    if (pageOn) F.page.pg.style.transform = `translateZ(${r3(d / 2 - 1.5)}px)`;
+    const deep = d >= 0.5;
+    for (const face of [F.back, F.spine, F.fore, F.top, F.bottom]) vis(face, deep);
+    if (deep) {
+      F.back.style.transform = `rotateY(180deg) translateZ(${r3(d / 2)}px)`;
+      rect(F.spine, 125 - d / 2, 0, d, 332, ' rotateY(-90deg) translateZ(125px)');
+      rect(F.fore, 125 - d / 2, 2, d, 328, ' rotateY(90deg) translateZ(123.5px)');
+      rect(F.top, 0, 166 - d / 2, 247, d, ' rotateX(90deg) translateZ(164px)');
+      rect(F.bottom, 0, 166 - d / 2, 247, d, ' rotateX(-90deg) translateZ(164px)');
+    }
+    const dim = clamp(S.dim, 0, 0.9);
+    F.veils.forEach((v) => {
+      vis(v, dim > 0.005);
+      if (dim > 0.005) v.style.opacity = String(r3(dim));
+    });
+    // The fold reveal of the flat lead folios (morph scene).
+    if (S.fold) {
+      // Revealed from its centre line outwards, inside the closing crease lines.
+      const k = lead(i);
+      const tf = 15.5 + 0.5 * k;
+      const hw = 125 * expOut(span(t, tf + 0.16, tf + 0.42));
+      inset(F.root, -2, 125 - hw, -2, 125 - hw);
+    } else noClip(F.root);
+    // The open spread dissolves into the ledger: the endpaper folds into the seam, the page collapses into its rules.
+    if (S.flat) {
+      inset(F.inside, 0, 0, 0, 250 * expIn(span(t, 26.0, 26.25)));
+      const hb = 164 * (1 - expIn(span(t, 26.0, 26.32)));
+      inset(F.page.pg, 164 - hb, 0, 164 - hb, 0);
+      F.page.rules.forEach((r) => vis(r, false));
+    } else {
+      noClip(F.inside);
+      noClip(F.page.pg);
+      F.page.rules.forEach((r) => vis(r, true));
+    }
+    if (F.page.note) vis(F.page.note, i === 0 && t < 34);
+    // The featured page types itself in on beats 47-49: title, author and source, reader note.
+    if (i === 0 && t < 25.0) {
+      F.page.parts.forEach(([e, t0]) => {
+        const w = expOut(span(t, t0, t0 + 0.32));
+        e.style.clipPath = `inset(-4px ${r3((1 - w) * 104)}% -4px -4px)`;
+      });
+    } else if (i === 0) F.page.parts.forEach(([e]) => noClip(e));
+    // Directional velocity blur while a folio flies flat across the frame.
+    if (S.pull || S.collapse) {
+      const vx = vel((tt) => folioXY(i, tt)[0], t) * zoom;
+      const vy = vel((tt) => folioXY(i, tt)[1], t) * zoom;
+      setBlur(F.root, F.blur, vx, vy, S.sx);
+    } else clearBlur(F.root);
+  });
+  shown.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  shown.forEach(([, i], rank) => css(folios[i].root, 'zIndex', String(i === 0 && t >= 22.0 ? 99 : rank + 1)));
+}
+const lead = (i) => LEADS.indexOf(i);
+
+/* ======================================================================= data */
+const PAGE = { s: 1.9, x0: 960, top: 540 - 166 * 1.9 + 2 * 1.9, ruleX0: 960 + 18 * 1.9, ruleX1: 960 + 232 * 1.9 };
+const ruleY = (j) => 540 + (2 + 40 + j * 23 - 166) * 1.9;
+/** When the collapsing bone page uncovers ruled line j (inverse of the page's expIn collapse). */
+function releaseAt(j) {
+  const dy = Math.abs(ruleY(j) + 0.5 - 540);
+  const H2 = 164 * 1.9;
+  const k = clamp(1 - dy / H2, 0, 1);
+  const u = Math.log2(1 + 1023 * k) / 10;
+  return 26.0 + 0.32 * u;
+}
+function headAt(t) {
+  const V = G.da.V;
+  let k = 0, e = 0;
+  for (let j = 0; j < 12; j++) {
+    const T = 27.0 + 0.5 * j;
+    if (t >= T) {
+      k = j;
+      e = expOut(span(t, T, T + 0.42));
+    }
+  }
+  if (t < 27.0) return { k: -1, e: 0, x: V[0][0], y: V[0][1], v: 0 };
+  const a = V[k], b = V[k + 1];
+  return { k, e, x: lerp(a[0], b[0], e), y: lerp(a[1], b[1], e), v: (k ? CUM[k - 1] : 0) + FOLIOS[RANK[k]].likes * e };
+}
+function flatV(t) {
+  // Trace vertices while the riser flattens the plot onto the mid-seam.
+  const e = expInOut(span(t, 34.0, 35.4));
+  return G.da.V.map(([x, y], k) => [lerp(x, 80 + (k / 12) * 1760, e), lerp(y, 540, e)]);
+}
+const pts = (P) => P.map(([x, y]) => `${r3(x)},${r3(y)}`).join(' ');
+/** Points of a polyline through V up to the fraction p of its length in x. */
+function partial(V, x) {
+  const out = [V[0]];
+  for (let k = 1; k < V.length; k++) {
+    if (V[k][0] <= x) out.push(V[k]);
+    else {
+      const a = V[k - 1], b = V[k];
+      const f = (x - a[0]) / (b[0] - a[0] || 1);
+      if (f > 0) out.push([x, lerp(a[1], b[1], f)]);
+      break;
+    }
+  }
+  return out;
+}
+function riseText(mask, T, x, base, t0, t, out = Infinity, opts = {}) {
+  const shown = t >= t0 && t < out + 0.25;
+  vis(mask, shown);
+  if (!shown) return;
+  const pad = opts.pad ?? 24;
+  const mx = x - 12, my = base - T.capH - pad;
+  rect(mask, mx, my, (opts.w ?? T.adv) + 30, T.capH + pad + (opts.below ?? 8));
+  const rise = expOut(span(t, t0, t0 + (opts.dur ?? 0.36)));
+  const drop = expIn(span(t, out, out + 0.2));
+  atBase(T, 12, T.capH + pad + (1 - rise) * (T.capH + pad + 8) + drop * (T.capH + pad + 8));
+}
+function renderData(t) {
+  const on = t >= 26.0 && t < 36.0;
+  vis(dataL, on);
+  if (!on) return;
+  css(dataL, 'zIndex', t >= 34.0 ? '0' : '3');
+  push(dataL, dataPush(t));
+  const g = G.da;
+  const lit = (k) => t >= 27.0 + 0.5 * k;
+
+  // ---- dividers: the page's ruled lines, released outside-in, expand into the ledger.
+  da.lines.forEach((L, j) => {
+    const rel = releaseAt(j);
+    if (t >= 34.0) {
+      const s = expIn(span(t, 34.0, 34.3));
+      const c = 960;
+      return hline(L, lerp(120, c, s), lerp(1800, c, s), g.LY[j], RULE);
+    }
+    if (t < rel) return hline(L, PAGE.ruleX0, PAGE.ruleX1, ruleY(j), INKRULE);
+    const e = expInOut(span(t, rel, rel + 0.42));
+    hline(L, lerp(PAGE.ruleX0, 120, e), lerp(PAGE.ruleX1, 1800, e), lerp(ruleY(j), g.LY[j], e), RULE);
+  });
+
+  // ---- header and readout
+  const hdrOut = 34.0;
+  riseText(da.strapMask, da.strap, 120, 168, 26.1, t, hdrOut);
+  const titleShown = t >= 26.15 && t < hdrOut + 0.25;
+  vis(da.titleMask, titleShown);
+  if (titleShown) {
+    const tb = 262;
+    const T1 = da.title1, T2 = da.title2;
+    const w = T1.adv + 22 + T2.adv;
+    rect(da.titleMask, 108, tb - T1.capH - 30, w + 40, T1.capH + 30 + 18);
+    const rise = expOut(span(t, 26.15, 26.55)), drop = expIn(span(t, hdrOut, hdrOut + 0.2));
+    const dy = (1 - rise) * (T1.capH + 50) + drop * (T1.capH + 50);
+    atBase(T1, 12, T1.capH + 30 + dy);
+    atBase(T2, 12 + T1.adv + 22, T1.capH + 30 + dy + (1 - expOut(span(t, 26.25, 26.62))) * (T1.capH + 50));
+  }
+  riseText(da.capMask, da.cap, 1800 - da.cap.adv, 150, 26.2, t, hdrOut);
+  const H0 = headAt(t);
+  const value = Math.floor(H0.v + 1e-6);
+  const valShown = t >= 26.25 && t < hdrOut + 0.25;
+  vis(da.valueMask, valShown);
+  if (valShown) {
+    const vb = 270;
+    rect(da.valueMask, 1460, vb - 92 - 30, 350, 92 + 30 + 10);
+    const rise = expOut(span(t, 26.25, 26.62)), drop = expIn(span(t, hdrOut, hdrOut + 0.2));
+    place(da.value, 1800 - 330 - 1460, 30 + 92 - baseOf(D, 600, 124) + (1 - rise) * 130 + drop * 130);
+    const s = pad3(value);
+    if (da.value.textContent !== s) da.value.textContent = s;
+  }
+  const entryN = Math.max(1, H0.k + 1);
+  const es = `ENTRY ${pad2(entryN)} OF 12`;
+  if (da.entry.el.textContent !== es) da.entry.el.textContent = es;
+  riseText(da.entryMask, da.entry, 1270, 262, 26.3, t, hdrOut, { w: 200 });
+  const underOn = t >= 33.0 && t < hdrOut + 0.2;
+  vis(da.under, underOn);
+  if (underOn) {
+    const w = 300 * expOut(span(t, 33.0, 33.32)) * (1 - expIn(span(t, hdrOut, hdrOut + 0.2)));
+    rect(da.under, 1800 - w, 284, w, 1);
+  }
+  const footShown = t >= 33.0 && t < hdrOut + 0.25;
+  vis(da.footMask, footShown);
+  if (footShown) {
+    const fb = 990;
+    rect(da.footMask, 120, fb - da.foot.capH - 20, da.foot.adv + 20, da.foot.capH + 20 + 8);
+    const wipe = expOut(span(t, 33.0, 33.4));
+    atBase(da.foot, 0, da.foot.capH + 20 + expIn(span(t, hdrOut, hdrOut + 0.2)) * 30);
+    inset(da.foot.el, -20, (1 - wipe) * (da.foot.adv + 20), -20, -10);
+  }
+
+  // ---- rows
+  da.rows.forEach((R, k) => {
+    const y0 = g.LY[k], base = y0 + 36;
+    const rowIn = 26.5 + 0.025 * k;
+    const textOn = t >= rowIn && t < 34.25;
+    vis(R.wrap, textOn);
+    if (textOn) {
+      const rise = (1 - expOut(span(t, rowIn, rowIn + 0.34))) * 30;
+      inset(R.wrap, y0 + 1, 0, H - (y0 + 54), 0);
+      const L = lit(k), active = L && (k === 11 || !lit(k + 1)) && t < 33.5;
+      atBase(R.rank, 120, base + rise);
+      css(R.rank.el, 'color', active ? EMBER : L ? MIST : UNLIT);
+      atBase(R.title, 172, base + rise);
+      atBase(R.titleBone, 172, base + rise);
+      const wipe = L ? expOut(span(t, 27.0 + 0.5 * k, 27.32 + 0.5 * k)) : 0;
+      vis(R.titleBone.el, wipe > 0);
+      if (wipe > 0) inset(R.titleBone.el, -20, (1 - wipe) * 550, -20, -10);
+      atBase(R.handle, 722, base + rise);
+      css(R.handle.el, 'color', L ? MIST : UNLIT);
+      atBase(R.fig, 1000 - R.fig.inkR, base + rise);
+      css(R.fig.el, 'color', L ? EMBER : UNLIT);
+      // Climax: the row's text wipes out from the right before the box tightens.
+      const out = expIn(span(t, 34.0, 34.25));
+      if (out > 0) inset(R.wrap, y0 + 1, 1920 * out, H - (y0 + 54), 0);
+    }
+    // Row box -> 6 x 2 matrix cell, then a bone slip wipes up inside it.
+    const c = cellOf(RANK[k]);
+    const cellX0 = c.x - 70 - 70, cellY0 = c.y - 166 * 0.56 + 2 * 0.56;
+    const cw = 247 * 0.56, ch = 328 * 0.56;
+    const boxOn = t >= 34.0 && t < 36.0;
+    vis(R.box, boxOn);
+    if (boxOn) {
+      const e1 = expInOut(span(t, 34.02 + 0.02 * k, 34.44 + 0.02 * k));
+      const e2 = expInOut(span(t, 34.5 + 0.02 * k, 34.95 + 0.02 * k));
+      rect(R.box, lerp(120, cellX0, e1), lerp(y0, cellY0, e2), lerp(1680, cw, e1), lerp(55, ch, e2));
+    }
+    const cellOn = t >= 35.0 + 0.02 * k && t < 36.0;
+    vis(R.cell.pg, cellOn);
+    if (cellOn) {
+      R.cell.pg.style.transform = `translate(${r3(cellX0)}px, ${r3(cellY0)}px) scale(0.56)`;
+      const wipe = expOut(span(t, 35.0 + 0.02 * k, 35.36 + 0.02 * k));
+      inset(R.cell.pg, 328 * (1 - wipe), 0, 0, 0);
+    }
+  });
+  // Active-row marker steps down the ledger on each beat.
+  const mOn = t >= 27.0 && t < 33.75;
+  vis(da.marker, mOn);
+  if (mOn) {
+    let y = g.LY[0];
+    for (let k = 1; k < 12; k++) y = lerp(y, g.LY[k], expOut(span(t, 27.0 + 0.5 * k, 27.25 + 0.5 * k)));
+    const shrink = expIn(span(t, 33.5, 33.75));
+    rect(da.marker, 100, y + 1 + 26 * shrink, 4, 53 * (1 - shrink));
+  }
+
+  // ---- plot: grid, ghost series, ember trace, head
+  da.grid.forEach((L, k) => {
+    const x = r3(g.PX0 + (k / 12) * 700) + 0.5;
+    const grow = expOut(span(t, 26.5 + 0.02 * k, 26.86 + 0.02 * k));
+    const retract = expIn(span(t, 33.5 + 0.015 * k, 33.85 + 0.015 * k));
+    const y0 = g.PY1 - 648 * grow * (1 - retract);
+    L.setAttribute('x1', x);
+    L.setAttribute('x2', x);
+    L.setAttribute('y1', r3(Math.min(y0, g.PY1)));
+    L.setAttribute('y2', g.PY1);
+    L.style.display = grow > 0 && retract < 1 ? '' : 'none';
+  });
+  const V = t >= 34.0 ? flatV(t) : g.V;
+  let ghostX = lerp(g.PX0, g.PX1, expInOut(span(t, 26.5, 26.95)));
+  if (t >= 33.5) ghostX = lerp(g.PX1, g.PX0, expIn(span(t, 33.5, 33.85)));
+  const ghostOn = t >= 26.5 && t < 33.85;
+  da.ghost.style.display = ghostOn ? '' : 'none';
+  if (ghostOn) da.ghost.setAttribute('points', pts(partial(V, ghostX)));
+  let tracePts;
+  let head;
+  if (t < 34.0) {
+    const Hd = H0;
+    const P = Hd.k < 0 ? [V[0]] : V.slice(0, Hd.k + 1).concat([[Hd.x, Hd.y]]);
+    tracePts = P;
+    head = [Hd.x, Hd.y];
+  } else {
+    let P = V;
+    const cut = expIn(span(t, 35.55, 35.9));
+    if (cut > 0) P = partial(V, lerp(V[V.length - 1][0], V[0][0], cut));
+    tracePts = P;
+    head = P[P.length - 1];
+  }
+  const traceOn = t >= 26.5 && t < 35.9;
+  da.trace.style.display = traceOn ? '' : 'none';
+  da.head.style.display = traceOn && t < 35.6 ? '' : 'none';
+  if (traceOn) {
+    da.trace.setAttribute('points', pts(tracePts));
+    da.head.setAttribute('x', r3(head[0] - 5));
+    da.head.setAttribute('y', r3(head[1] - 5));
+  }
+  const crossOn = t >= 27.0 && t < 33.5;
+  da.cross.forEach((L) => (L.style.display = crossOn ? '' : 'none'));
+  if (crossOn) {
+    const [hx, hy] = head;
+    const a = da.cross[0], b = da.cross[1];
+    a.setAttribute('x1', r3(hx)); a.setAttribute('x2', g.PX1); a.setAttribute('y1', r3(hy) + 0.5); a.setAttribute('y2', r3(hy) + 0.5);
+    b.setAttribute('x1', r3(hx) + 0.5); b.setAttribute('x2', r3(hx) + 0.5); b.setAttribute('y1', r3(hy)); b.setAttribute('y2', g.PY1);
+  }
+  da.vlabels.forEach((Lb, k) => {
+    const y = g.PY1 - (Lb.v / 200) * 648 + Lb.t.capH / 2;
+    riseText(Lb.mask, Lb.t, 1812, y, 26.6 + 0.04 * k, t, 33.5);
+  });
+}
+
+/* ======================================================================== end */
+function renderEnd(t) {
+  const on = t >= 38.0 && t < 39.7;
+  vis(endL, on);
+  if (!on) return;
+  const g = G.en;
+  push(endL, endPush(t));
+  const out = expInOut(span(t, 39.05, 39.7));
+  const e = expOut(span(t, 38.0, 38.45));
+  // Blog emerges leftwards out of the seam, List rightwards; both clip back into it at the end.
+  atBase(en.blog, g.bx + (1 - e) * (960 - g.bInkL + 10), g.base);
+  inset(en.blogWrap, 0, W - 960, 0, lerp(g.bInkL - 20, 960, out));
+  atBase(en.list, g.lx - (1 - e) * (g.lInkR - 961 + 10), g.base);
+  inset(en.listWrap, 0, W - lerp(g.lInkR + 20, 961, out), 0, 961);
+  const tw = expOut(span(t, 38.5, 38.9));
+  const tagOn = t >= 38.5 && t < 39.45;
+  vis(en.tagWrap, tagOn);
+  if (tagOn) {
+    atBase(en.tag, g.tagX, g.tagBase);
+    const hw = (en.tag.adv / 2 + 24) * tw;
+    const out2 = expInOut(span(t, 39.05, 39.45));
+    const l = lerp(960 - hw, 960, out2), r = lerp(960 + hw, 960, out2);
+    inset(en.tagWrap, 0, W - r, 0, l);
+  }
+}
+
+/* ======================================================================= seek */
+function seek(t) {
+  t = clamp(Number(t) || 0, 0, DUR);
+  renderMark(t);
+  renderSeam(t);
+  renderHook(t);
+  renderType(t);
+  renderMorph(t);
+  renderFolios(t);
+  renderData(t);
+  renderEnd(t);
+  window.__t = t;
+}
+
+/* ====================================================================== audio */
+function hash(n, salt = 0) {
+  let h = (Math.imul(n | 0, 0x9e3779b1) ^ Math.imul((salt | 0) + 0x85ebca6b, 0xc2b2ae35)) >>> 0;
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0;
+  h ^= h >>> 12; h = Math.imul(h, 0x297a2d39) >>> 0;
+  h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+function prng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let x = Math.imul(s ^ (s >>> 15), 1 | s);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const SR = 48000;
+/**
+ * The score: 120 BPM, minimal architectural percussion and a dry analog pulse, rendered in
+ * OfflineAudioContext(2, 40 * 48000, 48000). Every voice sounds in a lane where nothing else
+ * overlaps it, and lanes are joined pairwise, so no junction ever sums more than two live signals
+ * and the floating-point result does not depend on Web Audio's summing order: the render is
+ * bit-identical on every run. Noise comes from a seeded generator.
+ */
+async function buildScore() {
+  const LEN = DUR * SR;
+  const ctx = new OfflineAudioContext(2, LEN, SR);
+  const rnd = prng(0xb1061157);
+  const noiseBuf = ctx.createBuffer(1, 3 * SR, SR);
+  {
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
+  }
+  const lanes = [];
+  function lane(from, to) {
+    let L = lanes.find((l) => l.busy.every(([a, b]) => to <= a || from >= b));
+    if (!L) {
+      L = { node: ctx.createGain(), busy: [] };
+      lanes.push(L);
+    }
+    L.busy.push([from, to]);
+    return L.node;
+  }
+  function voice(t0, t1, pan = 0) {
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    g.connect(p).connect(lane(t0 - 0.01, t1 + 0.35));
+    return g;
+  }
+  function env(param, points) {
+    points.forEach(([t, v], k) => (k === 0 ? param.setValueAtTime(v, Math.max(0, t)) : param.linearRampToValueAtTime(v, Math.max(0, t))));
+  }
+  function osc(type, t0, t1, freq) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    freq.forEach(([t, f], k) => (k === 0 ? o.frequency.setValueAtTime(f, Math.max(0, t)) : o.frequency.exponentialRampToValueAtTime(f, t)));
+    o.start(Math.max(0, t0));
+    o.stop(t1);
+    return o;
+  }
+  let seedN = 1;
+  function noise(t0, t1) {
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    s.start(Math.max(0, t0), hash(seedN++, 7) * 2.5);
+    s.stop(t1);
+    return s;
+  }
+  function biquad(type, freq, q = 0.7) {
+    const b = ctx.createBiquadFilter();
+    b.type = type;
+    b.Q.value = q;
+    freq.forEach(([t, f], k) => (k === 0 ? b.frequency.setValueAtTime(f, Math.max(0, t)) : b.frequency.exponentialRampToValueAtTime(f, t)));
+    return b;
+  }
+  const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  /* ---- instruments */
+  function kick(t, lvl) {
+    const v = voice(t, t + 0.36);
+    env(v.gain, [[t, 0], [t + 0.0015, lvl], [t + 0.09, lvl * 0.55], [t + 0.34, 0]]);
+    osc('sine', t, t + 0.36, [[t, 158], [t + 0.055, 54], [t + 0.34, 44]]).connect(v);
+    const c = voice(t, t + 0.02);
+    env(c.gain, [[t, 0], [t + 0.0007, lvl * 0.3], [t + 0.011, 0]]);
+    noise(t, t + 0.02).connect(biquad('highpass', [[t, 2400]])).connect(c);
+  }
+  function hat(t, lvl, pan = 0.18) {
+    const v = voice(t, t + 0.06, pan);
+    env(v.gain, [[t, 0], [t + 0.001, lvl], [t + 0.042, 0]]);
+    noise(t, t + 0.06).connect(biquad('highpass', [[t, 7200]], 0.8)).connect(biquad('peaking', [[t, 10500]], 1.2)).connect(v);
+  }
+  function tick(t, lvl, pan = 0, f = 2600) {
+    const v = voice(t, t + 0.03, pan);
+    env(v.gain, [[t, 0], [t + 0.0005, lvl], [t + 0.013, 0]]);
+    noise(t, t + 0.03).connect(biquad('bandpass', [[t, f]], 5)).connect(v);
+    const b = voice(t, t + 0.04, pan);
+    env(b.gain, [[t, 0], [t + 0.001, lvl * 0.22], [t + 0.03, 0]]);
+    osc('sine', t, t + 0.04, [[t, f * 0.5]]).connect(b);
+  }
+  function flick(t, lvl, pan = 0) {
+    const v = voice(t, t + 0.12, pan);
+    env(v.gain, [[t, 0], [t + 0.004, lvl], [t + 0.03, lvl * 0.4], [t + 0.1, 0]]);
+    noise(t, t + 0.12).connect(biquad('bandpass', [[t, 1400], [t + 0.08, 5200]], 1.1)).connect(v);
+    const w = voice(t + 0.028, t + 0.11, -pan);
+    env(w.gain, [[t + 0.028, 0], [t + 0.031, lvl * 0.5], [t + 0.09, 0]]);
+    noise(t + 0.028, t + 0.11).connect(biquad('bandpass', [[t + 0.028, 3200]], 1.6)).connect(w);
+  }
+  function hit(t, lvl) {
+    const v = voice(t, t + 0.45);
+    env(v.gain, [[t, 0], [t + 0.002, lvl], [t + 0.12, lvl * 0.35], [t + 0.42, 0]]);
+    osc('sine', t, t + 0.45, [[t, 124], [t + 0.09, 52], [t + 0.42, 46]]).connect(v);
+    const n = voice(t, t + 0.25);
+    env(n.gain, [[t, 0], [t + 0.002, lvl * 0.45], [t + 0.2, 0]]);
+    noise(t, t + 0.25).connect(biquad('lowpass', [[t, 2400], [t + 0.2, 180]], 0.8)).connect(n);
+  }
+  function impact(t) {
+    hit(t, 1.0);
+    const v = voice(t, t + 1.6);
+    env(v.gain, [[t, 0], [t + 0.004, 0.85], [t + 0.5, 0.42], [t + 1.5, 0]]);
+    osc('sine', t, t + 1.6, [[t, 72], [t + 0.25, 41], [t + 1.5, 36]]).connect(v);
+    const w = voice(t, t + 1.2);
+    env(w.gain, [[t, 0], [t + 0.01, 0.3], [t + 1.1, 0]]);
+    noise(t, t + 1.2).connect(biquad('lowpass', [[t, 6000], [t + 1.0, 300]], 0.6)).connect(w);
+  }
+  function pulse(t, len, note, lvl, bright) {
+    const v = voice(t, t + len + 0.02);
+    env(v.gain, [[t, 0], [t + 0.004, lvl], [t + len * 0.6, lvl * 0.7], [t + len, 0]]);
+    const lp = biquad('lowpass', [[t, 180], [t + 0.012, 180 + bright], [t + len, 200]], 3.2);
+    osc('sawtooth', t, t + len + 0.02, [[t, midi(note)]]).connect(lp);
+    osc('square', t, t + len + 0.02, [[t, midi(note - 12)]]).connect(lp);
+    lp.connect(v);
+  }
+  function pad(t0, t1, notes, lvl, cutoff = 1100) {
+    notes.forEach((m, k) => {
+      const v = voice(t0, t1, (k - (notes.length - 1) / 2) * 0.32);
+      env(v.gain, [[t0, 0], [t0 + 0.7, lvl], [t1 - 0.6, lvl * 0.85], [t1, 0]]);
+      const lp = biquad('lowpass', [[t0, cutoff]], 0.5);
+      osc('triangle', t0, t1, [[t0, midi(m) * 1.003]]).connect(lp);
+      osc('triangle', t0, t1, [[t0, midi(m) * 0.997]]).connect(lp);
+      lp.connect(v);
+    });
+  }
+  function riser(t0, t1) {
+    const v = voice(t0, t1);
+    env(v.gain, [[t0, 0], [t1 - 0.3, 0.26], [t1 - 0.02, 0.38], [t1, 0]]);
+    noise(t0, t1).connect(biquad('bandpass', [[t0, 300], [t1, 7600]], 1.4)).connect(v);
+    const w = voice(t0, t1);
+    env(w.gain, [[t0, 0], [t1 - 0.02, 0.13], [t1, 0]]);
+    const lp = biquad('lowpass', [[t0, 400], [t1, 5200]], 6);
+    osc('sawtooth', t0, t1, [[t0, 110], [t1, 880]]).connect(lp);
+    lp.connect(w);
+  }
+  function ping(t, note, lvl, decay = 1.1, pan = 0) {
+    [[1, 1, 1], [2.01, 0.32, 0.6], [3.02, 0.14, 0.4]].forEach(([r, a, life]) => {
+      const len = decay * life;
+      const v = voice(t, t + len + 0.02, pan);
+      v.gain.setValueAtTime(0, t);
+      v.gain.linearRampToValueAtTime(lvl * a, t + 0.003);
+      v.gain.exponentialRampToValueAtTime(lvl * a * 0.001, t + len);
+      v.gain.linearRampToValueAtTime(0, t + len + 0.01);
+      osc('sine', t, t + len + 0.02, [[t, midi(note) * r]]).connect(v);
+    });
+  }
+  function blip(t, note, lvl, pan = 0) {
+    const v = voice(t, t + 0.12, pan);
+    env(v.gain, [[t, 0], [t + 0.002, lvl], [t + 0.03, lvl * 0.4], [t + 0.11, 0]]);
+    osc('triangle', t, t + 0.12, [[t, midi(note)]]).connect(v);
+  }
+  function swish(t0, t1, lvl, f0, f1, pan = 0) {
+    const v = voice(t0, t1, pan);
+    env(v.gain, [[t0, 0], [lerp(t0, t1, 0.65), lvl], [t1, 0]]);
+    noise(t0, t1).connect(biquad('bandpass', [[t0, f0], [t1, f1]], 1.6)).connect(v);
+  }
+
+  /* ---- arrangement */
+  // Kick on every beat.
+  for (let b = 0; b < 80; b++) {
+    const t = b * 0.5;
+    let lvl = 0.92;
+    if (t < 2) lvl = 0.8;
+    else if (t >= 36 && t < 38) lvl = 1.0;
+    else if (t >= 38) lvl = [0.85, 0.72, 0.6, 0.5][b - 76];
+    kick(t, lvl);
+  }
+  // Off-beat hats, 16th ghosts in the 3D and data bars.
+  for (let b = 4; b < 76; b++) hat(b * 0.5 + 0.25, b >= 68 ? 0.24 : 0.19, b % 2 ? 0.2 : -0.2);
+  for (let b = 36; b < 68; b++) {
+    hat(b * 0.5 + 0.125, 0.08, -0.35);
+    hat(b * 0.5 + 0.375, 0.08, 0.35);
+  }
+  // Dry analog pulse: A F C G, twice, then E on the riser bar and A for the climax.
+  const ROOTS = [[2, 45], [6, 41], [10, 48], [14, 43], [18, 45], [22, 41], [26, 48], [30, 43], [34, 40], [36, 45]];
+  const rootAt = (t) => ROOTS.reduce((m, [t0, n]) => (t >= t0 ? n : m), 45) - 12;
+  for (let b = 4; b < 76; b++) {
+    const t = b * 0.5;
+    const note = rootAt(t);
+    if (t < 18) pulse(t + 0.25, 0.2, note, 0.2, 700 + 40 * (t - 2));
+    else if (t < 34) for (const o of [0.125, 0.25, 0.375]) pulse(t + o, 0.1, note, 0.17, 1100 + 60 * (t - 18));
+    else if (t < 36) for (const o of [0, 0.125, 0.25, 0.375]) pulse(t + o, 0.1, note, 0.15, 900 + 1400 * span(t, 34, 36));
+    else for (const o of [0.125, 0.25, 0.375]) pulse(t + o, 0.1, note, 0.18, 2800);
+  }
+  pulse(38.0, 1.5, 33, 0.22, 1400);
+  // Pads under the 3D, data and climax bars.
+  pad(18, 22, [57, 60, 64, 71], 0.045);
+  pad(22, 26, [53, 57, 60, 64], 0.045);
+  pad(26, 30, [48, 55, 59, 64], 0.035, 900);
+  pad(30, 34, [43, 50, 55, 59], 0.035, 900);
+  pad(36, 38.4, [57, 64, 69, 71], 0.05, 1800);
+  // Scene transformations: page flick + dry hit; the climax impact.
+  for (const t of [2, 10, 18, 26, 34, 38]) {
+    flick(t, 0.5);
+    hit(t, t === 38 ? 0.45 : 0.6);
+  }
+  impact(36);
+  riser(34, 36);
+  // Hook: the unzip, BLOG / LIST, the hinge.
+  swish(0.0, 0.48, 0.22, 900, 6000);
+  tick(0.0, 0.25, 0, 3400);
+  flick(1.0, 0.32, 0.2);
+  swish(1.5, 1.95, 0.14, 4000, 700);
+  // Kinetic type: key ticks on each word and line.
+  [2.0, 2.5, 3.0, 3.5, 4.0, 6.0, 6.5, 7.0].forEach((t, k) => tick(t + 0.01, 0.34, k % 2 ? 0.25 : -0.25, 2300));
+  swish(4.5, 4.98, 0.12, 2500, 900);
+  swish(5.0, 5.34, 0.16, 1200, 5200, 0.2);
+  [7.5, 7.56, 7.62].forEach((t) => tick(t, 0.26, 0, 3000));
+  swish(8.0, 8.42, 0.12, 1500, 6000, -0.2);
+  swish(8.5, 8.85, 0.15, 900, 4200);
+  swish(9.0, 9.42, 0.2, 600, 7000);
+  swish(9.5, 9.95, 0.16, 6000, 500);
+  // Shape morph: hairlines, index ticks, tab steps, strips, folds.
+  for (let i = 0; i < 11; i++) tick(10.5 + 0.02 * i, 0.12, (i - 5) / 6, 3600);
+  swish(11.0, 11.42, 0.12, 3000, 1200);
+  [11.5, 12.0, 12.5, 13.0].forEach((t, k) => tick(t, 0.42, -0.45 + 0.3 * k, 1900));
+  [13.5, 14.0, 14.5, 15.0].forEach((t) => flick(t, 0.22, 0.1));
+  [15.5, 16.0, 16.5, 17.0].forEach((t, k) => flick(t + 0.02, 0.34, -0.4 + 0.27 * k));
+  // 3D: fan-out, ring steps, cover open, page lines, exit.
+  [18.5, 18.56, 18.62].forEach((t) => tick(t, 0.25, 0, 2800));
+  swish(19.0, 19.55, 0.16, 500, 3500);
+  for (let b = 40; b <= 45; b++) tick(b * 0.5, 0.3, 0, 2100);
+  flick(23.0, 0.42, -0.2);
+  [23.5, 24.0, 24.5].forEach((t) => tick(t, 0.2, 0.2, 3200));
+  swish(25.0, 25.55, 0.18, 3000, 600);
+  // Data: a key tick and a pentatonic blip per ledger row, a ping when the total locks.
+  const PENTA = [69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];
+  for (let k = 0; k < 12; k++) {
+    const t = 27.0 + 0.5 * k;
+    tick(t, 0.32, -0.3 + (k / 11) * 0.6, 2500);
+    blip(t, PENTA[k], 0.07, -0.3 + (k / 11) * 0.6);
+  }
+  ping(33.0, 81, 0.12, 1.3);
+  // Climax: a ratchet tick per column as the covers open, then the snap shut.
+  for (let c = 0; c < 6; c++) tick(36.25 + 0.125 * c, 0.4, -0.6 + 0.24 * c, 2000);
+  tick(37.5, 0.5, 0, 1500);
+  flick(37.5, 0.4);
+  swish(37.6, 37.98, 0.18, 4000, 400);
+  // End: the seam parts, the mark closes.
+  ping(38.0, 69, 0.14, 1.5);
+  ping(38.0, 76, 0.07, 1.3, 0.2);
+  swish(39.0, 39.5, 0.08, 5000, 1200);
+
+  // Pairwise join: never more than two live inputs at a junction.
+  let sum = null;
+  for (const L of lanes) {
+    if (!sum) {
+      sum = L.node;
+      continue;
+    }
+    const g = ctx.createGain();
+    sum.connect(g);
+    L.node.connect(g);
+    sum = g;
+  }
+  sum.connect(ctx.destination);
+  const out = await ctx.startRendering();
+  const ch = [out.getChannelData(0), out.getChannelData(1)];
+  // Fade the tail to digital zero by 39.985 s so the loop point is click-free.
+  const f0 = Math.round(39.62 * SR), f1 = Math.round(39.985 * SR);
+  for (const x of ch) {
+    for (let i = f0; i < LEN; i++) {
+      const u = i >= f1 ? 1 : (i - f0) / (f1 - f0);
+      x[i] *= i >= f1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * u);
+    }
+  }
+  premaster(ch);
+  return { ch, lanes: lanes.length };
+}
+/** Integrated loudness, ITU-R BS.1770-4 (K-weighting at 48 kHz, absolute and relative gates). */
+function loudness(ch) {
+  const block = Math.round(0.4 * SR), hop = Math.round(0.1 * SR);
+  const n = ch[0].length;
+  const blocks = Math.max(0, Math.floor((n - block) / hop) + 1);
+  const energy = new Float64Array(blocks);
+  for (const x of ch) {
+    const sq = new Float64Array(n);
+    let a1 = 0, a2 = 0, b1 = 0, b2 = 0, c1 = 0, c2 = 0, d1 = 0, d2 = 0;
+    for (let i = 0; i < n; i++) {
+      const s = x[i];
+      const shelf = 1.53512485958697 * s - 2.69169618940638 * a1 + 1.19839281085285 * a2 + 1.69065929318241 * b1 - 0.73248077421585 * b2;
+      a2 = a1; a1 = s; b2 = b1; b1 = shelf;
+      const high = shelf - 2 * c1 + c2 + 1.99004745483398 * d1 - 0.99007225036621 * d2;
+      c2 = c1; c1 = shelf; d2 = d1; d1 = high;
+      sq[i] = high * high;
+    }
+    for (let j = 0; j < blocks; j++) {
+      let s = 0;
+      for (let i = j * hop, e = i + block; i < e; i++) s += sq[i];
+      energy[j] += s / block;
+    }
+  }
+  const lufs = (e) => -0.691 + 10 * Math.log10(Math.max(e, 1e-12));
+  const mean = (a) => a.reduce((p, q) => p + q, 0) / Math.max(1, a.length);
+  const abs = Array.from(energy).filter((e) => lufs(e) > -70);
+  const rel = lufs(mean(abs)) - 10;
+  return lufs(mean(abs.filter((e) => lufs(e) > rel)));
+}
+/** 4x-oversampled peak (Catmull-Rom between samples): a close estimate of the true peak. */
+function truePeak(ch) {
+  let m = 0;
+  for (const x of ch) {
+    for (let i = 1; i < x.length - 2; i++) {
+      const p0 = x[i - 1], p1 = x[i], p2 = x[i + 1], p3 = x[i + 2];
+      m = Math.max(m, Math.abs(p1));
+      for (const u of [0.25, 0.5, 0.75]) {
+        const v = 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
+        if (Math.abs(v) > m) m = Math.abs(v);
+      }
+    }
+  }
+  return m;
+}
+/** Look-ahead peak limiter: a sliding minimum of the needed gain, smoothed by a moving average. */
+function limit(ch, ceiling) {
+  const n = ch[0].length, reach = Math.round(0.005 * SR);
+  const need = new Float32Array(n).fill(1);
+  for (const x of ch) for (let i = 0; i < n; i++) {
+    const a = Math.abs(x[i]);
+    if (a > ceiling) need[i] = Math.min(need[i], ceiling / a);
+  }
+  const held = new Float32Array(n), q = new Int32Array(n);
+  let head = 0, tail = 0;
+  for (let i = 0, next = 0; i < n; i++) {
+    for (const end = Math.min(n - 1, i + reach); next <= end; next++) {
+      while (tail > head && need[q[tail - 1]] >= need[next]) tail--;
+      q[tail++] = next;
+    }
+    while (q[head] < i - reach) head++;
+    held[i] = need[q[head]];
+  }
+  let s = 0;
+  const smooth = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    s += held[i];
+    if (i >= reach) s -= held[i - reach];
+    smooth[i] = Math.min(held[i], s / Math.min(i + 1, reach));
+  }
+  for (const x of ch) for (let i = 0; i < n; i++) x[i] *= smooth[i];
+}
+/**
+ * Pre-master: hold the peak-to-loudness ratio near 11 dB so that render.mjs's two-pass loudnorm
+ * can reach -14 LUFS in linear mode with the true peak well under -1 dBTP. Level here is -16 LUFS.
+ */
+function premaster(ch) {
+  for (let pass = 0; pass < 4; pass++) {
+    const I = loudness(ch);
+    const ceiling = Math.pow(10, (I + 10.6) / 20);
+    limit(ch, ceiling);
+  }
+  const gain = Math.pow(10, (-16 - loudness(ch)) / 20);
+  for (const x of ch) for (let i = 0; i < x.length; i++) x[i] *= gain;
+}
+/** 32-bit float WAV, 48 kHz stereo. */
+function wavFloat(ch) {
+  const n = ch[0].length, bytes = new Uint8Array(44 + n * 8), v = new DataView(bytes.buffer);
+  const ascii = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  ascii(0, 'RIFF'); v.setUint32(4, bytes.length - 8, true); ascii(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 3, true); v.setUint16(22, 2, true); v.setUint32(24, SR, true);
+  v.setUint32(28, SR * 8, true); v.setUint16(32, 8, true); v.setUint16(34, 32, true);
+  ascii(36, 'data'); v.setUint32(40, n * 8, true);
+  for (let i = 0, o = 44; i < n; i++, o += 8) {
+    v.setFloat32(o, ch[0][i], true);
+    v.setFloat32(o + 4, ch[1][i], true);
+  }
+  return bytes;
+}
+function base64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+window.renderAudio = async () => {
+  const { ch, lanes } = await buildScore();
+  window.__audio = { lufs: loudness(ch), truePeakDb: 20 * Math.log10(Math.max(truePeak(ch), 1e-9)), lanes, first: ch[0][0], last: ch[0][ch[0].length - 1] };
+  return base64(wavFloat(ch));
+};
+window.seek = seek;
+
+/* ======================================================================= boot */
+async function boot() {
+  await Promise.all([
+    document.fonts.load(`600 100px ${D}`, 'BlogList'),
+    document.fonts.load(`300 20px ${F}`, 'BlogList'),
+    document.fonts.load(`500 20px ${F}`, 'BlogList'),
+  ]);
+  await document.fonts.ready;
+  const imgs = [...document.querySelectorAll('img')];
+  await Promise.all(imgs.map((img) => (img.complete ? Promise.resolve() : new Promise((ok) => {
+    img.addEventListener('load', ok, { once: true });
+    img.addEventListener('error', ok, { once: true });
+  }))));
+  await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+  const bad = imgs.filter((img) => !(img.complete && img.naturalWidth > 0)).map((img) => img.src);
+  if (bad.length) throw new Error('covers failed to load: ' + bad.join(', '));
+  const faces = ['600 1em Unbounded', '300 1em Manrope', '500 1em Manrope'].filter((f) => !document.fonts.check(f, 'BlogList'));
+  if (faces.length) throw new Error('fonts missing: ' + faces.join(', '));
+  layout();
+  seek(0);
+  window.__covers = imgs.length;
+  window.__ready = true;
+}
+
+function manual() {
+  const q = new URLSearchParams(location.search);
+  if (!(q.has('scrub') || q.has('play') || q.has('t'))) return;
+  document.body.style.width = '100vw';
+  document.body.style.height = '100vh';
+  const fit = () => {
+    const s = Math.min(window.innerWidth / W, (window.innerHeight - 48) / H);
+    stage.style.transform = `scale(${s})`;
+  };
+  fit();
+  window.addEventListener('resize', fit);
+  const hud = div(document.body, null, null);
+  hud.id = 'hud';
+  const label = el('span', null, hud, { minWidth: '210px' }, '0.000 s');
+  const range = el('input', null, hud);
+  Object.assign(range, { type: 'range', min: 0, max: DUR, step: 1 / 60, value: 0 });
+  let t = q.has('t') ? parseFloat(q.get('t')) : 0;
+  const show = () => {
+    seek(t);
+    range.value = t;
+    const beat = Math.floor(t / 0.5 + 1e-9);
+    label.textContent = `${t.toFixed(3)} s · bar ${Math.floor(beat / 4) + 1} · beat ${beat}`;
+  };
+  range.addEventListener('input', () => {
+    t = parseFloat(range.value);
+    show();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const d = (e.shiftKey ? 0.5 : 1 / 60) * (e.key === 'ArrowRight' ? 1 : -1);
+      t = clamp(t + d, 0, DUR);
+      show();
+    }
+  });
+  if (q.has('play')) {
+    let start = performance.now(), actx = null;
+    const loop = () => {
+      t = actx ? (actx.currentTime - start) % DUR : ((performance.now() - start) / 1000) % DUR;
+      show();
+      requestAnimationFrame(loop);
+    };
+    document.addEventListener('click', async () => {
+      if (actx) return;
+      const { ch } = await buildScore();
+      actx = new AudioContext({ sampleRate: SR });
+      const buf = actx.createBuffer(2, ch[0].length, SR);
+      buf.copyToChannel(ch[0], 0);
+      buf.copyToChannel(ch[1], 1);
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(actx.destination);
+      start = actx.currentTime + 0.05;
+      src.start(start);
+    });
+    loop();
+  } else show();
+}
+
+boot().then(manual).catch((e) => {
+  window.__error = String(e && e.stack || e);
+  console.error(e);
+});
+})();
+</script>
+</body>
+</html>
