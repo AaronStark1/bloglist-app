@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A call tree where one marked function marks every caller above it">
+  <rect width="400" height="300" fill="#101412"/>
+  <g stroke="#e9ede6" stroke-opacity=".08"><path d="M0 70H400M0 150H400M0 230H400"/></g>
+  <g fill="none" stroke-width="1.5">
+    <path d="M200 66L120 136M120 136L74 216M120 136L166 216M280 136L326 216" stroke="#e9ede6" stroke-opacity=".55"/>
+    <path d="M200 66L280 136M280 136L234 216" stroke="#e44b3c"/>
+  </g>
+  <g stroke-width="2">
+    <rect x="186" y="52" width="28" height="28" fill="#101412" stroke="#e44b3c"/>
+    <rect x="106" y="122" width="28" height="28" fill="#101412" stroke="#e9ede6"/>
+    <rect x="266" y="122" width="28" height="28" fill="#101412" stroke="#e44b3c"/>
+    <rect x="60" y="202" width="28" height="28" fill="#101412" stroke="#e9ede6"/>
+    <rect x="152" y="202" width="28" height="28" fill="#101412" stroke="#e9ede6"/>
+    <rect x="220" y="202" width="28" height="28" fill="#e44b3c" stroke="#e44b3c"/>
+    <rect x="312" y="202" width="28" height="28" fill="#101412" stroke="#e9ede6"/>
+  </g>
+  <g fill="#e44b3c"><rect x="196" y="62" width="8" height="8"/><rect x="276" y="132" width="8" height="8"/></g>
+</svg>

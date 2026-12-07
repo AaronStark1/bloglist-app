@@ -1,0 +1,283 @@
+{
+  "contributors": [
+    { "username": "ihalvorsen", "name": "Ines Halvorsen" },
+    { "username": "treyes", "name": "Tomás Reyes" },
+    { "username": "pnatarajan", "name": "Priya Natarajan" },
+    { "username": "jkettunen", "name": "Jonas Kettunen" },
+    { "username": "aokafor", "name": "Adaeze Okafor" }
+  ],
+  "entries": [
+    {
+      "title": "React patterns",
+      "author": "Michael Chan",
+      "url": "https://reactpatterns.com/",
+      "likes": 7,
+      "loggedBy": "treyes",
+      "comments": ["a must read for a React developer", "good read"]
+    },
+    {
+      "title": "Go To Statement Considered Harmful",
+      "author": "Edsger W. Dijkstra",
+      "url": "https://homepages.cwi.nl/~storm/teaching/reader/Dijkstra68.pdf",
+      "likes": 5,
+      "loggedBy": "ihalvorsen",
+      "comments": ["Worth a try", "Two pages that changed how every language handles control flow."]
+    },
+    {
+      "title": "Canonical string reduction",
+      "author": "Edsger W. Dijkstra",
+      "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD808.html",
+      "likes": 12,
+      "loggedBy": "ihalvorsen",
+      "comments": ["Dense, but rewarding once the notation clicks."]
+    },
+    {
+      "title": "First class tests",
+      "author": "Robert C. Martin",
+      "url": "https://blog.cleancoder.com/uncle-bob/2017/05/05/TestDefinitions.html",
+      "likes": 10,
+      "loggedBy": "jkettunen",
+      "comments": ["good read", "must read"]
+    },
+    {
+      "title": "TDD harms architecture",
+      "author": "Robert C. Martin",
+      "url": "https://blog.cleancoder.com/uncle-bob/2017/03/03/TDD-Harms-Architecture.html",
+      "likes": 0,
+      "loggedBy": "jkettunen",
+      "comments": ["a worthy read"]
+    },
+    {
+      "title": "Type wars",
+      "author": "Robert C. Martin",
+      "url": "https://blog.cleancoder.com/uncle-bob/2016/05/01/TypeWars.html",
+      "likes": 2,
+      "loggedBy": "treyes",
+      "comments": []
+    },
+    {
+      "title": "The Humble Programmer",
+      "author": "Edsger W. Dijkstra",
+      "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD03xx/EWD340.html",
+      "likes": 19,
+      "loggedBy": "ihalvorsen",
+      "comments": ["The 1972 Turing Award lecture. Still uncomfortably current.", "must read"]
+    },
+    {
+      "title": "Things You Should Never Do, Part I",
+      "author": "Joel Spolsky",
+      "url": "https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/",
+      "likes": 23,
+      "loggedBy": "pnatarajan",
+      "comments": ["Required reading before anyone proposes a rewrite.", "The Netscape story never gets old."]
+    },
+    {
+      "title": "Mocks Aren't Stubs",
+      "author": "Martin Fowler",
+      "url": "https://martinfowler.com/articles/mocksArentStubs.html",
+      "likes": 14,
+      "loggedBy": "jkettunen",
+      "comments": ["The classicist vs mockist split, explained properly."]
+    },
+    {
+      "title": "Choose Boring Technology",
+      "author": "Dan McKinley",
+      "url": "https://mcfunley.com/choose-boring-technology",
+      "likes": 31,
+      "loggedBy": "aokafor",
+      "comments": ["Innovation tokens is the most useful mental model I have borrowed.", "good read", "Sent this to the whole team."]
+    },
+    {
+      "title": "Parse, don't validate",
+      "author": "Alexis King",
+      "url": "https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/",
+      "likes": 18,
+      "loggedBy": "treyes",
+      "comments": ["Changed how I write TypeScript, not just Haskell."]
+    },
+    {
+      "title": "The Wrong Abstraction",
+      "author": "Sandi Metz",
+      "url": "https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction",
+      "likes": 22,
+      "loggedBy": "pnatarajan",
+      "comments": ["Duplication is far cheaper than the wrong abstraction."]
+    },
+    {
+      "title": "Out of the Tar Pit",
+      "author": "Ben Moseley & Peter Marks",
+      "url": "https://curtclifton.net/papers/MoseleyMarks06a.pdf",
+      "likes": 9,
+      "loggedBy": "ihalvorsen",
+      "comments": ["Long, but the section on accidental complexity is worth it alone."]
+    },
+    {
+      "title": "What Color is Your Function?",
+      "author": "Bob Nystrom",
+      "url": "https://journal.stuffwithstuff.com/2015/02/01/what-color-is-your-function/",
+      "likes": 16,
+      "loggedBy": "treyes",
+      "comments": ["Best explanation of the async/await trade-off I know."]
+    },
+    {
+      "title": "How Complex Systems Fail",
+      "author": "Richard I. Cook",
+      "url": "https://how.complexsystems.fail/",
+      "likes": 27,
+      "loggedBy": "aokafor",
+      "comments": ["Eighteen short points. Read it before your next postmortem."]
+    },
+    {
+      "title": "Notes on Distributed Systems for Young Bloods",
+      "author": "Jeff Hodges",
+      "url": "https://www.somethingsimilar.com/2013/01/14/notes-on-distributed-systems-for-young-bloods/",
+      "likes": 11,
+      "loggedBy": "aokafor",
+      "comments": []
+    },
+    {
+      "title": "A Complete Guide to useEffect",
+      "author": "Dan Abramov",
+      "url": "https://overreacted.io/a-complete-guide-to-useeffect/",
+      "likes": 13,
+      "loggedBy": "treyes",
+      "comments": ["Long, worth it.", "Stop thinking in lifecycles."]
+    },
+    {
+      "title": "The Law of Leaky Abstractions",
+      "author": "Joel Spolsky",
+      "url": "https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/",
+      "likes": 8,
+      "loggedBy": "pnatarajan",
+      "comments": []
+    },
+    {
+      "title": "Teach Yourself Programming in Ten Years",
+      "author": "Peter Norvig",
+      "url": "https://norvig.com/21-days.html",
+      "likes": 15,
+      "loggedBy": "ihalvorsen",
+      "comments": ["A good antidote to every 'learn it in 21 days' cover."]
+    },
+    {
+      "title": "Write code that is easy to delete, not easy to extend",
+      "author": "tef",
+      "url": "https://programmingisterrible.com/post/139222674273/write-code-that-is-easy-to-delete-not-easy-to",
+      "likes": 12,
+      "loggedBy": "jkettunen",
+      "comments": ["The best essay on modularity that barely uses the word."]
+    },
+    {
+      "title": "The Rise of \"Worse is Better\"",
+      "author": "Richard P. Gabriel",
+      "url": "https://www.dreamsongs.com/RiseOfWorseIsBetter.html",
+      "likes": 6,
+      "loggedBy": "ihalvorsen",
+      "comments": ["The MIT vs New Jersey split still explains half of today's ecosystems."]
+    },
+    {
+      "title": "Cool URIs don't change",
+      "author": "Tim Berners-Lee",
+      "url": "https://www.w3.org/Provider/Style/URI",
+      "likes": 4,
+      "loggedBy": "pnatarajan",
+      "comments": ["One of the few URLs from 1998 that still resolves, fittingly."]
+    },
+    {
+      "title": "Practical Typography",
+      "author": "Matthew Butterick",
+      "url": "https://practicaltypography.com/",
+      "likes": 10,
+      "loggedBy": "aokafor",
+      "comments": ["Craft reading for anyone who ships text on a screen."]
+    },
+    {
+      "title": "Falsehoods Programmers Believe About Names",
+      "author": "Patrick McKenzie",
+      "url": "https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/",
+      "likes": 21,
+      "loggedBy": "pnatarajan",
+      "comments": ["Every form validator should be tested against this list."]
+    },
+    {
+      "title": "On Being A Senior Engineer",
+      "author": "John Allspaw",
+      "url": "https://www.kitchensoap.com/2012/10/25/on-being-a-senior-engineer/",
+      "likes": 17,
+      "loggedBy": "aokafor",
+      "comments": ["Seniority as a set of habits, not a title."]
+    },
+    {
+      "title": "Postmortem Culture: Learning from Failure",
+      "author": "John Lunney & Sue Lueder",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "likes": 7,
+      "loggedBy": "aokafor",
+      "comments": []
+    },
+    {
+      "title": "Latency Numbers Every Programmer Should Know",
+      "author": "Jonas Bonér",
+      "url": "https://gist.github.com/jboner/2841832",
+      "likes": 20,
+      "loggedBy": "jkettunen",
+      "comments": ["Keep it pinned next to the monitor."]
+    },
+    {
+      "title": "Programming as Theory Building",
+      "author": "Peter Naur",
+      "url": "https://pages.cs.wisc.edu/~remzi/Naur.pdf",
+      "likes": 9,
+      "loggedBy": "ihalvorsen",
+      "comments": ["The program is the theory in the programmers' heads, not the code."]
+    },
+    {
+      "title": "Simple Made Easy",
+      "author": "Rich Hickey",
+      "url": "https://www.infoq.com/presentations/Simple-Made-Easy/",
+      "likes": 25,
+      "loggedBy": "treyes",
+      "comments": ["Simple is objective, easy is relative. Watch it twice."]
+    },
+    {
+      "title": "Hints for Computer System Design",
+      "author": "Butler W. Lampson",
+      "url": "https://www.microsoft.com/en-us/research/publication/hints-for-computer-system-design/",
+      "likes": 6,
+      "loggedBy": "jkettunen",
+      "comments": []
+    },
+    {
+      "title": "The Clean Architecture",
+      "author": "Robert C. Martin",
+      "url": "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html",
+      "likes": 11,
+      "loggedBy": "jkettunen",
+      "comments": ["good read"]
+    },
+    {
+      "title": "Learnable Programming",
+      "author": "Bret Victor",
+      "url": "https://worrydream.com/LearnableProgramming/",
+      "likes": 14,
+      "loggedBy": "treyes",
+      "comments": ["Show the data. Every programming environment should start there."]
+    },
+    {
+      "title": "The Twelve-Factor App",
+      "author": "Adam Wiggins",
+      "url": "https://12factor.net/",
+      "likes": 12,
+      "loggedBy": "aokafor",
+      "comments": []
+    },
+    {
+      "title": "Goodbye, Clean Code",
+      "author": "Dan Abramov",
+      "url": "https://overreacted.io/goodbye-clean-code/",
+      "likes": 10,
+      "loggedBy": "treyes",
+      "comments": ["well done"]
+    }
+  ]
+}

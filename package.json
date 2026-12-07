@@ -4,10 +4,13 @@
   "main": "index.js",
   "scripts": {
     "start": "NODE_ENV=production node index.js",
-    "dev": "NODE_ENV=development node --watch index.js",
-    "test": "NODE_ENV=test node --test",
+    "dev": "concurrently --kill-others-on-fail --names api,ui \"npm:dev:api\" \"npm:dev:ui\"",
+    "dev:api": "NODE_ENV=development node --watch index.js",
+    "dev:ui": "npm --prefix client run dev",
+    "build:ui": "npm --prefix client install --no-audit --no-fund && npm --prefix client run build",
+    "seed": "node utils/seed.js",
+    "test": "NODE_ENV=test node --test --test-concurrency=1 --test-global-setup=./tests/global-setup.js",
     "start:test": "NODE_ENV=test node index.js",
-    "build:ui": "rm -rf dist && cd /d/Github/fullstackopen-exercises/part7/bloglist-part7/bloglist-redux && npm run build && cp -r dist /d/Github/bloglist-deploy-backend",
     "deploy:full": "npm run build:ui && git add . && git commit -m \"uibuild\" && git push"
   },
   "keywords": [],
@@ -24,7 +27,9 @@
     "mongoose": "^8.12.1"
   },
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "cross-env": "^7.0.3",
+    "mongodb-memory-server": "^11.4.0",
     "supertest": "^7.0.0"
   }
 }

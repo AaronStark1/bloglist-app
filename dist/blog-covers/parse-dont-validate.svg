@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Loose shapes passing a gate and leaving as one ordered structure">
+  <rect width="400" height="300" fill="#101412"/>
+  <g stroke="#e9ede6" stroke-opacity=".08"><path d="M0 75H400M0 150H400M0 225H400"/></g>
+  <g fill="none" stroke="#a9b5b2" stroke-opacity=".85" stroke-width="1.5">
+    <circle cx="52" cy="70" r="13"/><path d="M96 104l16 26H80z"/><rect x="38" y="140" width="26" height="14" transform="rotate(-18 51 147)"/>
+    <circle cx="104" cy="186" r="8"/><path d="M44 214h30l-9 20H50z"/><circle cx="92" cy="252" r="17"/><rect x="118" y="58" width="12" height="28" transform="rotate(24 124 72)"/>
+  </g>
+  <g stroke="#e44b3c" stroke-width="3" fill="none">
+    <path d="M190 40H172V260H190"/>
+    <path d="M226 40H244V260H226"/>
+  </g>
+  <path d="M146 150H164M252 150H270" stroke="#e9ede6" stroke-opacity=".5" stroke-width="1.5"/>
+  <g fill="#e9ede6" fill-opacity=".1" stroke="#e9ede6" stroke-width="1.5">
+    <rect x="290" y="52" width="72" height="34"/><rect x="290" y="94" width="72" height="34"/><rect x="290" y="136" width="72" height="34"/><rect x="290" y="178" width="72" height="34"/><rect x="290" y="220" width="72" height="34"/>
+  </g>
+  <rect x="290" y="52" width="10" height="34" fill="#e44b3c"/>
+</svg>

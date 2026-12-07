@@ -1,0 +1,292 @@
+/* Top bar ---------------------------------------------------------------- */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding: 0 var(--gutter);
+  background: var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar__brand {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.15rem;
+  flex: none;
+}
+
+.bar__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.75rem);
+  margin-left: auto;
+}
+
+.bar__link {
+  position: relative;
+  display: inline-block;
+  padding: .4rem 0;
+  color: var(--mist);
+  transition: color var(--t-mech) var(--ease-mech);
+}
+
+.bar__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: var(--track-furniture);
+  bottom: 0;
+  height: 1px;
+  background: var(--bone);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-mech) var(--ease-mech);
+}
+
+.bar__link:hover,
+.bar__link[aria-current='page'] {
+  color: var(--bone);
+}
+
+.bar__link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.bar__session {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-left: clamp(1rem, 2.6vw, 2.75rem);
+  border-left: 1px solid var(--rule);
+  min-height: 1.75rem;
+}
+
+.bar__handle {
+  color: var(--mist);
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar__session .btn {
+  min-height: 2.25rem;
+}
+
+.bar__menu {
+  display: none;
+  margin-left: auto;
+}
+
+/* Mobile drop panel */
+.menu {
+  position: fixed;
+  inset: var(--bar-h) 0 auto;
+  z-index: 49;
+  display: grid;
+  grid-template-rows: 0fr;
+  background: var(--ink);
+  border-bottom: 1px solid transparent;
+  transition:
+    grid-template-rows var(--t-mech) var(--ease-mech),
+    border-color var(--t-mech) var(--ease-mech);
+}
+
+.menu[data-open] {
+  grid-template-rows: 1fr;
+  border-bottom-color: var(--rule);
+}
+
+.menu__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.menu__list {
+  display: grid;
+  padding: .5rem var(--gutter) 1.25rem;
+}
+
+.menu__list > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.menu__list .bar__link {
+  width: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  /* the row rule's space-between must not split the marker from the label */
+  justify-content: flex-start;
+  min-height: 3.25rem;
+}
+
+.menu__list .bar__link::after {
+  display: none;
+}
+
+.menu__list .bar__link[aria-current='page'] {
+  color: var(--bone);
+}
+
+.menu__list .bar__link[aria-current='page']::before {
+  content: '';
+  width: .5rem;
+  height: 1px;
+  margin-right: .75rem;
+  background: var(--bone);
+}
+
+.menu__session {
+  border-bottom: 0 !important;
+  padding-top: .75rem;
+}
+
+@media (max-width: 699.98px) {
+  .bar[data-authed] .bar__nav,
+  .bar[data-authed] .bar__session {
+    display: none;
+  }
+
+  .bar[data-authed] .bar__menu {
+    display: inline-flex;
+  }
+
+  .bar__nav {
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 700px) {
+  .menu {
+    display: none;
+  }
+}
+
+/* Page frame ------------------------------------------------------------- */
+
+.page {
+  padding-top: var(--bar-h);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page > main {
+  flex: 1 0 auto;
+}
+
+/* The landing's stages run under the fixed bar and pad themselves. */
+.page--landing {
+  padding-top: 0;
+}
+
+/* Notifications: a fixed status bar ---------------------------------------- */
+
+.status {
+  position: fixed;
+  left: var(--gutter);
+  bottom: var(--gutter);
+  z-index: 60;
+  width: min(34rem, calc(100vw - 2 * var(--gutter)));
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem 1rem 1.25rem;
+  background: var(--ground-2);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--bone);
+  /* Hidden by opacity, not by parking it off-screen: it stays a live region. */
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 1rem, 0);
+  transition:
+    transform var(--t-mech) var(--ease-mech),
+    opacity var(--t-mech) var(--ease-mech);
+}
+
+.status[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.status[data-kind='error'] {
+  border-top-color: var(--ember);
+}
+
+.status__kind {
+  color: var(--mist);
+}
+
+.status[data-kind='error'] .status__kind {
+  color: var(--ember);
+}
+
+.status__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.status__close {
+  min-height: 2rem;
+  padding: 0 .25rem;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  cursor: pointer;
+}
+
+.status__close:hover {
+  color: var(--bone);
+}
+
+/* Footer ----------------------------------------------------------------- */
+
+.foot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding: 2.5rem var(--gutter) 3rem;
+  border-top: 1px solid var(--rule);
+  color: var(--mist);
+}
+
+.foot__brand {
+  font-size: 1.05rem;
+}
+
+.foot__item {
+  border-left: 1px solid var(--rule-faint);
+  padding-left: 1rem;
+}
+
+.foot__item:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.foot a:hover {
+  color: var(--bone);
+}
+
+@media (max-width: 699.98px) {
+  .foot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.75rem;
+  }
+
+  .foot__item:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}

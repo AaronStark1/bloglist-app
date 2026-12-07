@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Layered defences whose gaps line up into a single failure path">
+  <rect width="400" height="300" fill="#101412"/>
+  <path d="M0 60H400M0 150H400M0 240H400" stroke="#e9ede6" stroke-opacity=".07"/>
+  <g stroke="#e9ede6" stroke-opacity=".78" stroke-width="2" fill="none">
+    <path d="M80 40V96M80 116V140M80 172V214M80 232V260"/>
+    <path d="M140 40V70M140 92V140M140 172V188M140 206V260"/>
+    <path d="M200 40V118M200 136V140M200 172V226M200 244V260"/>
+    <path d="M260 40V58M260 80V140M260 172V200M260 218V260"/>
+    <path d="M320 40V104M320 124V140M320 172V236M320 252V260"/>
+  </g>
+  <g stroke="#a9b5b2" stroke-opacity=".55" stroke-dasharray="3 5" fill="none">
+    <path d="M24 106H72"/><path d="M24 81H132"/><path d="M24 197H192"/><path d="M24 209H252"/>
+  </g>
+  <g fill="#a9b5b2" fill-opacity=".7">
+    <rect x="70" y="103" width="6" height="6"/><rect x="130" y="78" width="6" height="6"/><rect x="190" y="194" width="6" height="6"/><rect x="250" y="206" width="6" height="6"/>
+  </g>
+  <path d="M24 156H376" stroke="#e44b3c" stroke-width="2.5"/>
+  <rect x="368" y="148" width="16" height="16" fill="#e44b3c"/>
+</svg>

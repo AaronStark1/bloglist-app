@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A system under test wired to real collaborators and to test doubles">
+  <rect width="400" height="300" fill="#101412"/>
+  <g stroke="#e9ede6" stroke-opacity=".08"><path d="M0 150H400M200 0V300"/></g>
+  <g stroke="#e9ede6" stroke-opacity=".5" stroke-width="1.5" fill="none">
+    <path d="M176 140L96 76M176 160L96 224M224 140L304 76M224 160L304 224"/>
+  </g>
+  <rect x="164" y="122" width="72" height="56" fill="#e9ede6" fill-opacity=".1" stroke="#e9ede6" stroke-width="2"/>
+  <rect x="190" y="146" width="20" height="8" fill="#e9ede6"/>
+  <g fill="#101412" stroke="#e9ede6" stroke-width="2">
+    <rect x="58" y="50" width="48" height="40"/>
+    <rect x="58" y="210" width="48" height="40"/>
+  </g>
+  <g fill="#101412" stroke="#a9b5b2" stroke-width="2" stroke-dasharray="5 4">
+    <rect x="294" y="50" width="48" height="40"/>
+  </g>
+  <g fill="#101412" stroke="#e44b3c" stroke-width="2" stroke-dasharray="5 4">
+    <rect x="294" y="210" width="48" height="40"/>
+  </g>
+  <path d="M304 230l9 9 17-19" fill="none" stroke="#e44b3c" stroke-width="3"/>
+  <path d="M306 70H330" stroke="#a9b5b2" stroke-width="2"/>
+</svg>

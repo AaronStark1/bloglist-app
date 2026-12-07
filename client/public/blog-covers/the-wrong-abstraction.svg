@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Three similar blocks beside one shared block overgrown with branches">
+  <rect width="400" height="300" fill="#101412"/>
+  <g stroke="#e9ede6" stroke-opacity=".08"><path d="M0 150H400M170 0V300"/></g>
+  <g fill="none" stroke="#e9ede6" stroke-opacity=".75" stroke-width="1.5">
+    <rect x="34" y="64" width="98" height="40"/><rect x="34" y="130" width="98" height="40"/><rect x="34" y="196" width="98" height="40"/>
+    <path d="M46 84H96M46 150H96M46 216H96"/>
+  </g>
+  <g fill="none" stroke="#e9ede6" stroke-opacity=".75" stroke-width="1.5">
+    <rect x="214" y="118" width="70" height="64"/>
+    <path d="M284 132H312V62H336M284 140H322V98H352M284 150H344M284 160H322V204H352M284 170H312V240H336"/>
+    <path d="M226 138H270M226 152H262M226 166H270"/>
+  </g>
+  <g fill="#e44b3c">
+    <rect x="336" y="56" width="12" height="12"/><rect x="352" y="92" width="12" height="12"/><rect x="344" y="144" width="12" height="12"/><rect x="352" y="198" width="12" height="12"/><rect x="336" y="234" width="12" height="12"/>
+  </g>
+</svg>
