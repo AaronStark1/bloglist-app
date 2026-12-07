@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A network of nodes split by a partition">
+  <rect width="400" height="300" fill="#101412"/>
+  <g stroke="#e9ede6" stroke-opacity=".08"><path d="M0 100H400M0 200H400M100 0V300M300 0V300"/></g>
+  <g stroke="#e9ede6" stroke-opacity=".55" stroke-width="1.5" fill="none">
+    <path d="M78 74L150 128M78 74L64 196M150 128L64 196M150 128L120 236M64 196L120 236"/>
+    <path d="M266 70L330 132M330 132L282 226M266 70L282 226M330 132L352 230"/>
+  </g>
+  <g stroke="#e9ede6" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6">
+    <path d="M150 128L182 136M218 145L266 154"/>
+    <path d="M120 236L182 232M218 230L282 226"/>
+  </g>
+  <path d="M200 30V270" stroke="#e44b3c" stroke-width="2" stroke-dasharray="10 8"/>
+  <g fill="#101412" stroke="#e9ede6" stroke-width="2">
+    <rect x="68" y="64" width="20" height="20"/><rect x="140" y="118" width="20" height="20"/><rect x="54" y="186" width="20" height="20"/><rect x="110" y="226" width="20" height="20"/>
+    <rect x="256" y="60" width="20" height="20"/><rect x="320" y="122" width="20" height="20"/><rect x="272" y="216" width="20" height="20"/><rect x="342" y="220" width="20" height="20"/>
+  </g>
+  <rect x="146" y="124" width="8" height="8" fill="#e44b3c"/>
+</svg>

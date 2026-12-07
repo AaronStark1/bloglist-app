@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A stack of test layers with many fast unit tests at the base">
+  <rect width="400" height="300" fill="#101412"/>
+  <g stroke="#e9ede6" stroke-opacity=".08"><path d="M200 0V300"/></g>
+  <g fill="#e9ede6" fill-opacity=".06" stroke="#e9ede6" stroke-opacity=".75" stroke-width="1.5">
+    <rect x="160" y="44" width="80" height="40"/>
+    <rect x="120" y="96" width="160" height="40"/>
+    <rect x="80" y="148" width="240" height="40"/>
+  </g>
+  <rect x="40" y="200" width="320" height="48" fill="none" stroke="#e44b3c" stroke-width="2"/>
+  <g stroke="#e44b3c" stroke-width="2">
+    <path d="M56 212V236M72 212V236M88 212V236M104 212V236M120 212V236M136 212V236M152 212V236M168 212V236M184 212V236M200 212V236M216 212V236M232 212V236M248 212V236M264 212V236M280 212V236M296 212V236M312 212V236M328 212V236M344 212V236"/>
+  </g>
+  <g stroke="#e9ede6" stroke-opacity=".6" stroke-width="2">
+    <path d="M136 160V176M156 160V176M176 160V176M196 160V176M216 160V176M236 160V176M256 160V176"/>
+    <path d="M176 108V124M200 108V124M224 108V124"/>
+    <path d="M200 56V72"/>
+  </g>
+</svg>

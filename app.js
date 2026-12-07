@@ -1,3 +1,4 @@
+const path = require('path')
 const config = require('./utils/config')
 const express = require('express')
 const app = express()
@@ -21,8 +22,12 @@ mongoose.connect(config.MONGODB_URI)
     logger.error('error connecting to MongoDB:', error.message)
   })
 
+const distPath = path.join(__dirname, 'dist')
+
 app.use(cors())
-app.use(express.static('dist'))
+// Vite fingerprints everything under /assets, so those files never change.
+app.use('/assets', express.static(path.join(distPath, 'assets'), { immutable: true, maxAge: '1y' }))
+app.use(express.static(distPath))
 app.use(express.json())
 
 app.use(middleware.requestLogger)
@@ -37,6 +42,15 @@ if (process.env.NODE_ENV === 'test') {
   const testingRouter = require('./controllers/testing')
   app.use('/api/testing', testingRouter)
 }
+
+// SPA fallback: client routes (/login, /blogs/:id, /users/:id, …) get the app
+// shell on a hard refresh. /api/* and requests for missing files still 404.
+app.get(/^(?!\/api(?:\/|$)).*/, (request, response, next) => {
+  if (path.extname(request.path) || !request.accepts('html')) return next()
+  response.sendFile(path.join(distPath, 'index.html'), (error) => {
+    if (error && !response.headersSent) next()
+  })
+})
 
 app.use(middleware.unknownEndpoint)
 app.use(middleware.errorHandler)
