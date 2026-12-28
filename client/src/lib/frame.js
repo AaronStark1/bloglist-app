@@ -51,8 +51,9 @@ function measureStages() {
   }
 }
 
-function frame(now) {
-  raf = 0
+// Measure if needed, then repaint the painters that are on screen and due.
+// Returns true while any of them needs another frame.
+function paintVisible(now) {
   if (scrollDirty) {
     scrollDirty = false
     measureStages()
@@ -75,7 +76,12 @@ function frame(now) {
     if (animate) keepRunning = true
   }
   progressChanged = false
-  if (keepRunning) raf = requestAnimationFrame(frame)
+  return keepRunning
+}
+
+function frame(now) {
+  raf = 0
+  if (paintVisible(now)) wake()
 }
 
 export function wake() {
@@ -155,6 +161,17 @@ export function registerPainter(el, paint) {
       releaseIfIdle()
     },
   }
+}
+
+/**
+ * Repaint now, in the current task, instead of on the next frame. A theme commit
+ * needs this: a View Transition snapshots the page right after it, and a canvas
+ * still holding the old theme's pixels would be captured with them. Painters off
+ * screen stay marked and repaint when they scroll into view.
+ */
+export function repaintPainters() {
+  for (const painter of painters) painter.dirty = true
+  if (paintVisible(performance.now())) wake()
 }
 
 export const prefersReducedMotion = () => motionQuery.matches

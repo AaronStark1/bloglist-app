@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { stageProgress } from '../lib/frame'
 import { useCanvasPainter } from '../lib/hooks'
 import { ROMAN } from '../lib/format'
+import { readCanvasPalette } from '../lib/palette'
 import { VOLUMES, valueAt } from '../lib/series'
 
 /** Plot area inside the canvas, in CSS pixels. Leaves the top-left corner to the readout. */
@@ -25,13 +26,14 @@ export default function TracePlot({ points, stageRef, label }) {
     const canvas = ref.current
     const { points: series, max } = dataRef.current
     const p = stageProgress(stageRef.current)
+    const { ember, bone, mist, glow } = readCanvasPalette()
     const box = plotBox(width, height)
     const X = (x) => box.left + x * box.width
     const Y = (y) => box.top + box.height * (1 - (max > 0 ? y / max : 0))
 
     // Hairline grid: one column per volume, quarter rules across.
     ctx.lineWidth = 1
-    ctx.strokeStyle = 'rgba(233, 237, 230, .08)'
+    ctx.strokeStyle = `rgba(${bone}, .08)`
     ctx.beginPath()
     for (let k = 0; k <= VOLUMES; k += 1) {
       const x = Math.round(X(k / VOLUMES)) + 0.5
@@ -45,7 +47,7 @@ export default function TracePlot({ points, stageRef, label }) {
     }
     ctx.stroke()
 
-    ctx.fillStyle = 'rgba(169, 181, 178, .85)'
+    ctx.fillStyle = `rgba(${mist}, .85)`
     ctx.font = '500 10px Manrope, system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
@@ -53,7 +55,7 @@ export default function TracePlot({ points, stageRef, label }) {
 
     // The whole series, once, in 22% bone.
     ctx.lineJoin = 'miter'
-    ctx.strokeStyle = 'rgba(233, 237, 230, .22)'
+    ctx.strokeStyle = `rgba(${bone}, .22)`
     ctx.lineWidth = 1.25
     ctx.beginPath()
     series.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(X(x), Y(y)) : ctx.lineTo(X(x), Y(y))))
@@ -62,7 +64,7 @@ export default function TracePlot({ points, stageRef, label }) {
     // Again in ember, strictly from 0 to p.
     const headX = X(p)
     const headY = Y(valueAt(series, p))
-    ctx.strokeStyle = '#e44b3c'
+    ctx.strokeStyle = `rgb(${ember})`
     ctx.lineWidth = 2.4
     ctx.beginPath()
     ctx.moveTo(X(series[0][0]), Y(series[0][1]))
@@ -74,13 +76,13 @@ export default function TracePlot({ points, stageRef, label }) {
     const pulse = (Math.sin(time * 3.2) + 1) / 2
     const haloRadius = 16 + pulse * 10
     const halo = ctx.createRadialGradient(headX, headY, 0, headX, headY, haloRadius)
-    halo.addColorStop(0, `rgba(228, 75, 60, ${0.3 + pulse * 0.14})`)
-    halo.addColorStop(1, 'rgba(228, 75, 60, 0)')
-    ctx.globalCompositeOperation = 'screen'
+    halo.addColorStop(0, `rgba(${ember}, ${0.3 + pulse * 0.14})`)
+    halo.addColorStop(1, `rgba(${ember}, 0)`)
+    ctx.globalCompositeOperation = glow
     ctx.fillStyle = halo
     ctx.fillRect(headX - haloRadius, headY - haloRadius, haloRadius * 2, haloRadius * 2)
     ctx.globalCompositeOperation = 'source-over'
-    ctx.fillStyle = '#e44b3c'
+    ctx.fillStyle = `rgb(${ember})`
     ctx.beginPath()
     ctx.arc(headX, headY, 3.4 + pulse * 1.3, 0, Math.PI * 2)
     ctx.fill()

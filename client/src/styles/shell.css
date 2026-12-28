@@ -1,13 +1,16 @@
 /* Top bar ---------------------------------------------------------------- */
 
 .bar {
+  --bar-gap: clamp(1rem, 3vw, 3rem);
+  /* the height of the button beside it: Sign in or Menu, and Log out below */
+  --toggle-size: 3rem;
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
   height: var(--bar-h);
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 3vw, 3rem);
+  gap: var(--bar-gap);
   padding: 0 var(--gutter);
   background: var(--ink);
   border-bottom: 1px solid var(--rule);
@@ -79,7 +82,111 @@
 
 .bar__menu {
   display: none;
-  margin-left: auto;
+}
+
+/* Theme toggle: a sun that turns into a crescent. The poses hang on data-theme and
+   morph on the aperture's own duration and curve (--ts-*), so the glyph and the
+   opening theme land together. */
+.theme-toggle {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--toggle-size, 2.25rem);
+  height: var(--toggle-size, 2.25rem);
+  margin-left: calc(.75rem - var(--bar-gap));
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--mist);
+  cursor: pointer;
+  transition:
+    border-color var(--t-mech) var(--ease-mech),
+    color var(--t-mech) var(--ease-mech),
+    opacity var(--t-reveal) var(--ease-reveal) var(--d, 0ms),
+    transform var(--t-reveal) var(--ease-reveal) var(--d, 0ms);
+}
+
+/* is-held: pinned during a transition, when the page itself cannot be hovered. */
+.theme-toggle:hover,
+.theme-toggle:focus-visible,
+.theme-toggle.is-held {
+  border-color: var(--bone);
+  color: var(--bone);
+}
+
+.theme-toggle__icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  overflow: visible;
+}
+
+.theme-toggle__tilt,
+.theme-toggle__ray {
+  transform-origin: 12px 12px;
+}
+
+.theme-toggle__tilt {
+  transition: transform var(--ts-dur) var(--ts-ease);
+}
+
+.theme-toggle__core {
+  r: 5px;
+  transition: r var(--ts-dur) var(--ts-ease);
+}
+
+/* The disc that bites the crescent out of the core; parked clear of the sun. */
+.theme-toggle__bite {
+  cx: 30px;
+  cy: -6px;
+  transition:
+    cx var(--ts-dur) var(--ts-ease),
+    cy var(--ts-dur) var(--ts-ease);
+}
+
+/* 40ms apart, and all eight are home when the aperture is. */
+.theme-toggle__ray {
+  --wait: calc(var(--i) * 40ms);
+  transition:
+    transform calc(var(--ts-dur) - 280ms) var(--ts-ease) var(--wait),
+    opacity calc(var(--ts-dur) - 280ms) var(--ts-ease) var(--wait);
+}
+
+:root[data-theme='light'] .theme-toggle__tilt {
+  transform: rotate(-25deg);
+}
+
+:root[data-theme='light'] .theme-toggle__core {
+  r: 8.5px;
+}
+
+:root[data-theme='light'] .theme-toggle__bite {
+  cx: 17.2px;
+  cy: 6.8px;
+}
+
+:root[data-theme='light'] .theme-toggle__ray {
+  transform: rotate(-60deg) scale(.2);
+  opacity: 0;
+}
+
+/* A tactile detent on each press, clicking round the way the registration turns. */
+.theme-toggle.is-detent .theme-toggle__icon {
+  animation: theme-detent .46s var(--ease-reveal);
+}
+
+@keyframes theme-detent {
+  from {
+    transform: rotate(var(--detent)) scale(.84);
+  }
+}
+
+:root {
+  --detent: -24deg;
+}
+
+:root[data-theme='light'] {
+  --detent: 24deg;
 }
 
 /* Mobile drop panel */
@@ -160,12 +267,20 @@
     display: inline-flex;
   }
 
+  .bar[data-authed] .theme-toggle {
+    margin-left: auto;
+  }
+
   .bar__nav {
     gap: 1.25rem;
   }
 }
 
 @media (min-width: 700px) {
+  .bar[data-authed] {
+    --toggle-size: 2.25rem;
+  }
+
   .menu {
     display: none;
   }

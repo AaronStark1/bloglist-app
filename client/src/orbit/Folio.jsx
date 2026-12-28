@@ -43,6 +43,11 @@ export function Folio({ folio, ref, onKeyOpen, disabled }) {
           onKeyOpen(folio.index)
         }
       }}
+      onClick={(event) => {
+        // The engine opens a folio on pointer events. A click made in code brings none
+        // (detail 0): assistive tech, or a press that cut a theme transition short.
+        if (event.detail === 0 && !disabled) onKeyOpen(folio.index)
+      }}
       style={{ '--spine': folio.spineColor, '--endpaper': folio.endpaperColor }}
     >
       <div className="b3d">

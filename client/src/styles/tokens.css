@@ -1,24 +1,11 @@
-/* Geometric Dark: the only colours, faces and curves the UI is allowed to use. */
+/* The only colours, faces and curves the UI is allowed to use.
+
+   Two themes, one set of names: Geometric Dark (the default) and Archival Paper,
+   its editorial negative. The theme is data-theme on <html>, set before first
+   paint by the script in index.html and changed through lib/theme.jsx. Names
+   describe roles, not values: --ink is always the ground, --bone the text. */
+
 :root {
-  color-scheme: dark;
-
-  /* Grounds */
-  --ink: #070908;
-  --ground-2: #0d1110;
-  --ground-3: #101412;
-
-  /* Text */
-  --bone: #e9ede6;
-  --bone-2: #dfe4dd;
-  --mist: #a9b5b2;
-
-  /* The single chroma accent: heat and signal only, never decoration. */
-  --ember: #e44b3c;
-
-  /* Hairlines */
-  --rule: rgba(233, 237, 230, .16);
-  --rule-faint: rgba(233, 237, 230, .08);
-
   /* Type */
   --display: 'Unbounded', system-ui, sans-serif;
   --body: 'Manrope', system-ui, sans-serif;
@@ -37,4 +24,107 @@
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --bar-h: 3.75rem;
   --measure: 72rem;
+
+  /* Folios are physical objects: the same paper and ink in either theme. */
+  --folio-paper: #e9ede6;
+  --folio-ink: #070908;
+
+  /* The light drawn on canvas is one heat too, only thinner on paper. The darker
+     ember that text needs there would turn it muddy. */
+  --heat-rgb: 228, 75, 60;
+}
+
+/* Geometric Dark ---------------------------------------------------------- */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Grounds */
+  --ink: #070908;
+  --ground-2: #0d1110;
+  --ground-3: #101412;
+
+  /* Text */
+  --bone: #e9ede6;
+  --bone-2: #dfe4dd;
+  --mist: #a9b5b2;
+  --placeholder: rgba(169, 181, 178, .7);
+  --wipe-ghost: rgba(233, 237, 230, .16);
+
+  /* The single chroma accent: heat and signal only, never decoration. */
+  --ember: #e44b3c;
+
+  /* Hairlines */
+  --rule: rgba(233, 237, 230, .16);
+  --rule-faint: rgba(233, 237, 230, .08);
+  --rule-strong: rgba(233, 237, 230, .3);
+
+  /* Surfaces */
+  --row-hover: rgba(233, 237, 230, .025);
+  --chip-bg: rgba(233, 237, 230, .06);
+  --chip-bg-faint: rgba(233, 237, 230, .04);
+  --surface-overlay: rgba(13, 17, 16, .86);
+  --orbit-shadow: rgba(0, 0, 0, .55);
+
+  /* Canvas: channel triples for lib/palette.js. On this ground light is added. */
+  --light-blend: screen;
+  --light-strength: 1;
+  --ember-rgb: 228, 75, 60;
+  --bone-rgb: 233, 237, 230;
+  --mist-rgb: 169, 181, 178;
+
+  /* Theme transition, keyed by the theme being opened. Dark: inking the sheet. */
+  --ts-dur: 1250ms;
+  --ts-ease: cubic-bezier(.35, .15, .55, .92);
+  --ts-rim: var(--ember);
+  --ts-rim-accent: var(--bone);
+  --ts-tick: rgba(233, 237, 230, .42);
+  --ts-tick-major: var(--ember);
+  --ts-glow: rgba(var(--ember-rgb), .34);
+}
+
+/* Archival Paper ---------------------------------------------------------- */
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --ink: #eef0ea;
+  --ground-2: #e3e6de;
+  --ground-3: #d9ddd4;
+
+  --bone: #0e1210;
+  --bone-2: #1c221f;
+  --mist: #44504c;
+  --placeholder: rgba(68, 80, 76, .85);
+  --wipe-ghost: rgba(14, 18, 16, .14);
+
+  /* Darker than on ink, so ember text keeps 4.5:1 on all three grounds. */
+  --ember: #b22f23;
+
+  --rule: rgba(14, 18, 16, .18);
+  --rule-faint: rgba(14, 18, 16, .09);
+  --rule-strong: rgba(14, 18, 16, .34);
+
+  --row-hover: rgba(14, 18, 16, .035);
+  --chip-bg: rgba(14, 18, 16, .05);
+  --chip-bg-faint: rgba(14, 18, 16, .04);
+  --surface-overlay: rgba(238, 240, 234, .9);
+  --orbit-shadow: rgba(14, 18, 16, .22);
+
+  /* On paper light is absorbed: the same forms read as a pigment wash. */
+  --light-blend: multiply;
+  --light-strength: .45;
+  --ember-rgb: 178, 47, 35;
+  --bone-rgb: 14, 18, 16;
+  --mist-rgb: 68, 80, 76;
+
+  /* Opening the archival sheet. */
+  --ts-dur: 1150ms;
+  --ts-ease: cubic-bezier(.32, .14, .5, .92);
+  --ts-rim: var(--ember);
+  --ts-rim-accent: var(--bone-2);
+  --ts-tick: rgba(14, 18, 16, .38);
+  --ts-tick-major: var(--ember);
+  --ts-glow: rgba(var(--ember-rgb), .22);
 }

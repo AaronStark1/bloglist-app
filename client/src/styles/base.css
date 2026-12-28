@@ -325,11 +325,11 @@ details[open] > summary .cross::after {
 }
 
 .input::placeholder {
-  color: rgba(169, 181, 178, .55);
+  color: var(--placeholder);
 }
 
 .input:hover {
-  border-color: rgba(233, 237, 230, .3);
+  border-color: var(--rule-strong);
 }
 
 .input:focus,
@@ -342,7 +342,7 @@ details[open] > summary .cross::after {
   border-color: var(--ember);
 }
 
-/* Keep autofill on the dark ground without an inset shadow. */
+/* Keep autofill on the page's own ground, in its own ink, without an inset shadow. */
 .input:-webkit-autofill,
 .input:-webkit-autofill:hover,
 .input:-webkit-autofill:focus {
@@ -409,7 +409,7 @@ details[open] > summary .cross::after {
 }
 
 .ruled tbody tr:hover {
-  background: rgba(233, 237, 230, .025);
+  background: var(--row-hover);
 }
 
 .entry-title {

@@ -1,8 +1,10 @@
 import { useRef } from 'react'
 import { useCanvasPainter } from '../lib/hooks'
+import { readCanvasPalette } from '../lib/palette'
 
 // Generated light: radial ember gradients (16%–28% alpha), each centre drifting
-// on its own sines of time. The canvas is composited with mix-blend-mode: screen.
+// on its own sines of time. On ink the canvas is screened over the page; on paper
+// it is multiplied in at under half the strength (--light-strength), as a wash.
 //           cx    cy    ax    ay    ωx    ωy    phase  radius  alpha
 const BLOBS = [
   [0.16, 0.26, 0.1, 0.08, 0.23, 0.19, 0.0, 0.46, 0.24],
@@ -19,14 +21,15 @@ export default function EmberField({ className, count = BLOBS.length, intensity 
     ref,
     (ctx, width, height, time) => {
       const span = Math.max(width, height)
-      ctx.globalCompositeOperation = 'screen'
+      const { heat, blend } = readCanvasPalette()
+      ctx.globalCompositeOperation = blend
       for (const [cx, cy, ax, ay, wx, wy, phase, radius, alpha] of BLOBS.slice(0, count)) {
         const x = (cx + ax * Math.sin(time * wx + phase)) * width
         const y = (cy + ay * Math.sin(time * wy + phase * 1.3)) * height
         const r = radius * span
         const light = ctx.createRadialGradient(x, y, 0, x, y, r)
-        light.addColorStop(0, `rgba(228, 75, 60, ${alpha * intensity})`)
-        light.addColorStop(1, 'rgba(228, 75, 60, 0)')
+        light.addColorStop(0, `rgba(${heat}, ${alpha * intensity})`)
+        light.addColorStop(1, `rgba(${heat}, 0)`)
         ctx.fillStyle = light
         ctx.fillRect(x - r, y - r, r * 2, r * 2)
       }

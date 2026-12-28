@@ -16,16 +16,20 @@ import './styles/shell.css'
 import './styles/landing.css'
 import './styles/views.css'
 import './styles/orbit.css'
+import './styles/theme-transition.css'
 
 import App from './App'
 import { startReveal } from './lib/reveal'
+import { ThemeProvider } from './lib/theme'
 
 startReveal(document.body)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ThemeProvider>
   </StrictMode>
 )

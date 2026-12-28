@@ -22,7 +22,10 @@
   width: 100%;
   height: 100%;
   max-width: none;
-  mix-blend-mode: screen;
+  /* Thinned here rather than in the canvas: drawn at full strength, the gradients
+     keep the 8-bit steps that fainter ones lose to banding. */
+  mix-blend-mode: var(--light-blend);
+  opacity: var(--light-strength);
   pointer-events: none;
 }
 
@@ -61,7 +64,7 @@
 }
 
 .stage--hero .stage__light {
-  opacity: calc(.55 + var(--p) * .45);
+  opacity: calc((.55 + var(--p) * .45) * var(--light-strength));
 }
 
 .hero {
@@ -169,7 +172,7 @@
 }
 
 .wipe__base {
-  color: rgba(233, 237, 230, .16);
+  color: var(--wipe-ghost);
 }
 
 .wipe__clone {

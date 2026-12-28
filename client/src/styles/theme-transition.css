@@ -1,0 +1,120 @@
+/* Theme transition ---------------------------------------------------------
+   "Ember Ink Aperture", driven by lib/themeTransition.js. A press on a toggle runs
+   a View Transition: the new theme opens through a circle from the toggle's centre
+   while one canvas draws the frontier on its edge. Timing and colours are the
+   --ts-* tokens. Every View Transition rule is scoped to html.vt-active, held only
+   for the length of a run. */
+
+/* Held while the theme is committed, so the new snapshot shows settled colours and
+   never a mid-fade. Two exceptions: the toggle's icon, whose morph starts here, and
+   autofilled fields, where a transition is what keeps the browser's own fill hidden
+   (see .input in base.css). */
+html.vt-capturing,
+html.vt-capturing :not(.theme-toggle__icon *, :-webkit-autofill),
+html.vt-capturing *::before,
+html.vt-capturing *::after {
+  transition: none !important;
+}
+
+/* Reduced motion: no exception for the icon, it swaps in the same frame. */
+@media (prefers-reduced-motion: reduce) {
+  html.vt-capturing .theme-toggle__icon * {
+    transition: none !important;
+  }
+}
+
+/* The pressed toggle and the frontier each ride on a layer above both snapshots. */
+html.vt-active .theme-toggle.is-origin {
+  view-transition-name: theme-toggle;
+}
+
+html.vt-active .theme-seam-overlay.is-active {
+  view-transition-name: theme-seam;
+}
+
+html.vt-active::view-transition-old(root),
+html.vt-active::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.vt-active::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* Shut until the script opens it, so the new theme can never show a frame early. */
+html.vt-active::view-transition-new(root) {
+  z-index: 2;
+  clip-path: circle(0);
+}
+
+html.vt-active::view-transition-group(theme-toggle) {
+  z-index: 3;
+}
+
+html.vt-active::view-transition-group(theme-seam) {
+  z-index: 4;
+}
+
+/* The old copies are dropped, so the toggle never shows two glyphs at once. */
+html.vt-active::view-transition-old(theme-toggle),
+html.vt-active::view-transition-old(theme-seam) {
+  display: none;
+  animation: none;
+}
+
+html.vt-active::view-transition-new(theme-toggle),
+html.vt-active::view-transition-new(theme-seam) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The frontier's layer. Its view-transition-name is what paints it above the
+   aperture; no z-index reaches over a View Transition. The one here only serves the
+   short fade after a run is cut off, when this is an ordinary layer again. */
+.theme-seam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.theme-seam-overlay.is-active {
+  display: block;
+}
+
+.theme-seam-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fallback cross-fade: another tab, a plain setTheme, no View Transitions. Never on
+   together with vt-active. */
+html.theme-switching,
+html.theme-switching :not(.theme-toggle__icon *, :-webkit-autofill),
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color .38s ease,
+    color .38s ease,
+    border-color .38s ease,
+    fill .38s ease,
+    stroke .38s ease,
+    outline-color .38s ease !important;
+}
+
+/* The icon keeps time with whichever transition is running. */
+html.theme-switching[data-theme] {
+  --ts-dur: 420ms;
+}
+
+@media print {
+  .theme-seam-overlay {
+    display: none !important;
+  }
+}

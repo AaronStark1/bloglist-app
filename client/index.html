@@ -8,7 +8,26 @@
     <meta name="description" content="BlogList: a ruled, community-kept index of the engineering writing worth your time." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>BlogList</title>
-    <style>html { background: #070908; }</style>
+    <script>
+      // Before first paint: apply the saved theme, so a reload never flashes the
+      // other one. Geometric Dark is the default. lib/theme.jsx takes over from here.
+      ;(function () {
+        var theme = 'dark'
+        try {
+          var saved = localStorage.getItem('bloglist-theme')
+          if (saved === 'light' || saved === 'dark') theme = saved
+        } catch (error) {
+          // storage blocked: keep the default
+        }
+        document.documentElement.dataset.theme = theme
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#eef0ea' : '#070908'
+        document.querySelector('meta[name="color-scheme"]').content = theme
+      })()
+    </script>
+    <style>
+      html, html[data-theme="dark"] { background: #070908; color: #e9ede6; }
+      html[data-theme="light"] { background: #eef0ea; color: #0e1210; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

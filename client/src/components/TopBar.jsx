@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useNotify } from '../lib/notify'
 import { rev } from '../lib/reveal'
 import { useSession } from '../lib/session'
+import ThemeToggle from './ThemeToggle'
 import Wordmark from './Wordmark'
 
 const APP_LINKS = [
@@ -75,6 +76,9 @@ export default function TopBar() {
             </button>
           </div>
         )}
+
+        {/* Outside the nav and the session block, which phones fold into the menu. */}
+        <ThemeToggle {...rev(user ? 5 : 2)} />
 
         {user && (
           <button
