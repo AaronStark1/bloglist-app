@@ -7,7 +7,7 @@
 
 **BlogList** is a MERN app for keeping a shared index of engineering writing. Sign in, log an essay by its title, author and link, endorse the ones that earned it, and add notes to each entry's commentary ledger.
 
-Version 2 rebuilt the whole front end in a **Geometric Dark** design language, and the landing page now opens on a 3D orbit of twelve featured essays. Every API contract is unchanged. Section N°02 compares the two versions screen by screen.
+Version 2 rebuilt the whole front end in a **Geometric Dark** design language, and the landing page now opens on a 3D orbit of twelve featured essays. Every API contract is unchanged. Section N°02 compares the two versions screen by screen, and section N°03 shows the new light theme, **Archival Paper**.
 
 **Live:** [bloglist-app-op8x.onrender.com](https://bloglist-app-op8x.onrender.com)
 
@@ -26,6 +26,7 @@ Version 2 rebuilt the whole front end in a **Geometric Dark** design language, a
 | 05 | A contributors directory, plus a page for each contributor listing their entries | `/users`, `/users/:id` |
 | 06 | A 3D blog orbit: drag to throw, orbit/grid switch, `/` to search, category filters, focus view and a reading list | `/` |
 | 07 | Responsive down to phone width, and calm under `prefers-reduced-motion` | Everywhere |
+| 08 | Dark and light themes, switched from the top bar and remembered between visits | Everywhere |
 
 <br>
 
@@ -89,7 +90,42 @@ Version 1 used Bootstrap 4, FontAwesome, Poppins, rounded cards, orange gradient
 
 <br>
 
-## N°03 · Showreel
+## N°03 · Dark and light
+
+BlogList opens in Geometric Dark. The toggle in the top bar switches every page to **Archival Paper**, a light theme of dark ink on pale paper, and the browser remembers the choice.
+
+<img src="docs/readme/light/aperture.png" alt="The landing page part-way through a switch from dark to light. A circle with a glowing ember rim has opened from the toggle at the top right. Inside it the page is pale paper with dark text; outside it is still black with bone text. The rim cuts through the headline." width="100%">
+
+Above, a switch caught part-way: the new theme opens in a circle from the toggle, behind an ember rim. Browsers without View Transitions cross-fade instead, and under `prefers-reduced-motion` the theme changes at once.
+
+<table>
+  <tr>
+    <th width="50%" align="left">LANDING</th>
+    <th width="50%" align="left">ARCHIVE TELEMETRY</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/readme/light/landing.png" alt="The landing page in the light theme: a dark headline on pale paper, surrounded by the same 3D folios, with the theme toggle at the top right." width="100%"></td>
+    <td valign="top"><img src="docs/readme/light/telemetry.png" alt="The archive telemetry section in the light theme: the headline 'Every endorsement compounds.', five volumes with their running totals, and a chart line of endorsements in deep ember." width="100%"></td>
+  </tr>
+  <tr>
+    <th align="left">READING INDEX</th>
+    <th align="left">ENTRY PAGE</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/readme/light/reading-index.png" alt="The reading index in the light theme: a ruled table ranked by endorsements, with dark titles and deep ember figures." width="100%"></td>
+    <td valign="top"><img src="docs/readme/light/entry-detail.png" alt="An entry page in the light theme: a large dark title, a ruled metadata bar, a deep ember endorsement count and the numbered commentary ledger." width="100%"></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/readme/light/phone-index.png" alt="The reading index in the light theme at phone width, with the theme toggle beside the menu button." width="280">
+  &nbsp;&nbsp;
+  <img src="docs/readme/light/phone-entry.png" alt="An entry page in the light theme at phone width, with the metadata stacked into ruled rows." width="280">
+</p>
+
+<br>
+
+## N°04 · Showreel
 
 <a href="docs/reel/bloglist-showreel-web.mp4"><img src="docs/reel/bloglist-showreel-poster.jpg" alt="Showreel poster: twelve BlogList folios in two ruled rows, half with ember covers and half with bone covers, each showing an essay title and its endorsement count." width="100%"></a>
 
@@ -97,18 +133,18 @@ A 40-second motion piece built from the app's own covers and fonts. `showreel/re
 
 <br>
 
-## N°04 · Design language
+## N°05 · Design language
 
-The client lives in `client/` and builds into `dist/`, which Express serves. It uses plain CSS (no UI framework) in a "Geometric Dark" design language: Unbounded and Manrope, self-hosted; square corners; no CSS shadows or gradients; light is drawn on `<canvas>`. One accent, ember `#e44b3c`, is reserved for figures, progress and the single primary action per view.
+The client lives in `client/` and builds into `dist/`, which Express serves. It uses plain CSS (no UI framework) in a "Geometric Dark" design language: Unbounded and Manrope, self-hosted; square corners; no CSS shadows or gradients; light is drawn on `<canvas>`. One accent, ember, is reserved for figures, progress and the single primary action per view. The light theme uses the same tokens with its own values.
 
-| Token | Value | Used for |
-| :-- | :-- | :-- |
-| `--ink` | ![#070908](https://img.shields.io/badge/%23070908-070908?style=for-the-badge) | Ground |
-| `--ground-2`, `--ground-3` | ![#0d1110](https://img.shields.io/badge/%230d1110-0d1110?style=for-the-badge) ![#101412](https://img.shields.io/badge/%23101412-101412?style=for-the-badge) | Alternate grounds for pinned stages and surfaces |
-| `--bone` | ![#e9ede6](https://img.shields.io/badge/%23e9ede6-e9ede6?style=for-the-badge) | Primary text |
-| `--mist` | ![#a9b5b2](https://img.shields.io/badge/%23a9b5b2-a9b5b2?style=for-the-badge) | Secondary copy |
-| `--ember` | ![#e44b3c](https://img.shields.io/badge/%23e44b3c-e44b3c?style=for-the-badge) | Figures, progress, one primary action per view |
-| `--rule` | `rgba(233, 237, 230, .16)` | Hairlines |
+| Token | Dark | Light | Used for |
+| :-- | :-- | :-- | :-- |
+| `--ink` | ![#070908](https://img.shields.io/badge/%23070908-070908?style=for-the-badge) | ![#eef0ea](https://img.shields.io/badge/%23eef0ea-eef0ea?style=for-the-badge) | Ground |
+| `--ground-2`, `--ground-3` | ![#0d1110](https://img.shields.io/badge/%230d1110-0d1110?style=for-the-badge) ![#101412](https://img.shields.io/badge/%23101412-101412?style=for-the-badge) | ![#e3e6de](https://img.shields.io/badge/%23e3e6de-e3e6de?style=for-the-badge) ![#d9ddd4](https://img.shields.io/badge/%23d9ddd4-d9ddd4?style=for-the-badge) | Alternate grounds for pinned stages and surfaces |
+| `--bone` | ![#e9ede6](https://img.shields.io/badge/%23e9ede6-e9ede6?style=for-the-badge) | ![#0e1210](https://img.shields.io/badge/%230e1210-0e1210?style=for-the-badge) | Primary text |
+| `--mist` | ![#a9b5b2](https://img.shields.io/badge/%23a9b5b2-a9b5b2?style=for-the-badge) | ![#44504c](https://img.shields.io/badge/%2344504c-44504c?style=for-the-badge) | Secondary copy |
+| `--ember` | ![#e44b3c](https://img.shields.io/badge/%23e44b3c-e44b3c?style=for-the-badge) | ![#b22f23](https://img.shields.io/badge/%23b22f23-b22f23?style=for-the-badge) | Figures, progress, one primary action per view |
+| `--rule` | `rgba(233, 237, 230, .16)` | `rgba(14, 18, 16, .18)` | Hairlines |
 
 | Face | Setting | Used for |
 | :-- | :-- | :-- |
@@ -122,7 +158,7 @@ The landing page opens with an interactive 3D blog orbit (`client/src/orbit/`). 
 
 <br>
 
-## N°05 · Stack
+## N°06 · Stack
 
 **Frontend**
 
@@ -151,7 +187,7 @@ The landing page opens with an interactive 3D blog orbit (`client/src/orbit/`). 
 
 <br>
 
-## N°06 · Run locally
+## N°07 · Run locally
 
 **Prerequisites:** [Node.js](https://nodejs.org/) and a [MongoDB](https://www.mongodb.com/) database. The tests don't need one: they start an in-memory MongoDB.
 
@@ -214,13 +250,13 @@ npm --prefix showreel run render
 
 <br>
 
-## N°07 · Project layout
+## N°08 · Project layout
 
 ```
 client/          React + Vite front end; builds into dist/
   src/orbit/       the 3D blog orbit on the landing page
   src/views/       Landing, Auth, BlogsIndex, BlogDetail, Users, UserDetail
-  src/styles/      tokens.css and the Geometric Dark stylesheets
+  src/styles/      tokens.css (both themes) and the stylesheets
   public/blog-covers/   cover art and CREDITS.md
 controllers/     Express routers for /api/blogs, /api/users, /api/login
 models/          Mongoose models for blogs and users
